@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+{% block title %}Analyze APK — NVID Android Security Analyzer{% endblock %}
+{% block breadcrumb %}Analyze APK{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">Analyze APK</h1>
+  <p class="page-subtitle">Upload an Android application to run a full AI-powered security analysis</p>
+</div>
+
+<div class="grid-2" style="gap:24px;align-items:start">
+
+  <!-- ── Upload form ───────────────────────────────────────────────────── -->
+  <div>
+    <div class="card" style="padding:32px">
+      <form id="uploadForm" action="{{ url_for('analyze') }}" method="post" enctype="multipart/form-data" novalidate>
+
+        <!-- Drop zone -->
+        <div id="uploadZone" class="upload-zone" aria-label="APK upload area. Click or drag and drop a file here.">
+          <span class="upload-icon" aria-hidden="true">📦</span>
+          <div class="upload-title">Drop your APK here</div>
+          <div class="upload-hint">or click to browse your files</div>
+
+          <label for="apkInput" class="btn btn-secondary" style="cursor:pointer;margin:0">
+            Browse Files
+          </label>
+          <input type="file" id="apkInput" name="apk_file" accept=".apk" required
+                 aria-label="Select APK file" style="display:none">
+
+          <div class="upload-constraints">
+            <span class="upload-constraint">
+              <span aria-hidden="true">📎</span> .apk files only
+            </span>
+            <span class="upload-constraint">
+              <span aria-hidden="true">💾</span> Max 100 MB
+            </span>
+            <span class="upload-constraint">
+              <span aria-hidden="true">🔒</span> Analyzed locally
+            </span>
+          </div>
+        </div>
+
+        <!-- File preview -->
+        <div id="filePreview" class="file-preview" role="status" aria-live="polite">
+          <span class="file-preview-icon" aria-hidden="true">📱</span>
+          <div class="file-preview-info">
+            <div id="previewName" class="file-preview-name">—</div>
+            <div id="previewSize" class="file-preview-size">—</div>
+          </div>
+          <span id="previewStatus" class="file-preview-status valid">Ready</span>
+          <button id="clearFileBtn" type="button" class="btn btn-ghost btn-sm" aria-label="Remove selected file">
+            ✕ Remove
+          </button>
+        </div>
+
+        <!-- Submit -->
+        <div style="margin-top:20px;display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+          <button id="analyzeBtn" type="submit" class="btn btn-primary btn-lg" disabled aria-describedby="analyzeHint">
+            <span aria-hidden="true">🔍</span> Analyze APK
+          </button>
+          <span id="analyzeHint" class="text-xs text-muted">Select an APK file to begin</span>
+        </div>
+
+      </form>
+    </div>
+
+    <!-- Privacy notice -->
+    <div style="margin-top:14px;padding:14px 18px;background:var(--success-bg);border:1px solid rgba(34,211,165,0.2);border-radius:var(--radius);display:flex;align-items:flex-start;gap:12px">
+      <span style="font-size:18px;flex-shrink:0">🔒</span>
+      <div>
+        <div style="font-size:0.82rem;font-weight:600;color:var(--success);margin-bottom:3px">Fully Offline Analysis</div>
+        <div class="text-xs text-muted">Your APK is analyzed entirely on this machine. It is never uploaded, stored, or transmitted to any external server. The file is deleted automatically after analysis completes.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Info panels ───────────────────────────────────────────────────── -->
+  <div style="display:flex;flex-direction:column;gap:16px">
+
+    <div class="card" style="padding:22px">
+      <h2 class="card-title" style="margin-bottom:14px">
+        <span class="card-title-icon" style="background:var(--accent-glow)" aria-hidden="true">🔬</span>
+        What We Analyze
+      </h2>
+      <ul style="list-style:none;padding:0;display:flex;flex-direction:column;gap:10px">
+        {% for item in [
+          ('🔑', 'Permissions & Intents', 'All manifest permissions and intent-filter actions'),
+          ('⚙️', 'API Calls', '69 sensitive Drebin API patterns scanned from DEX bytecode'),
+          ('💻', 'Shell Commands', 'chmod, mount, /system paths — root escalation indicators'),
+          ('🧱', 'App Structure', 'Exported components, debuggable flag, cleartext URLs'),
+          ('🤖', 'AI Classification', 'Random Forest / XGBoost trained on 215 Drebin features'),
+          ('🧠', 'Explainability', 'SHAP values show exactly which features drove the score'),
+        ] %}
+        <li style="display:flex;align-items:flex-start;gap:10px;font-size:0.875rem">
+          <span style="flex-shrink:0;font-size:16px">{{ item[0] }}</span>
+          <div>
+            <span style="font-weight:600;color:var(--text-primary)">{{ item[1] }}</span>
+            <span class="text-muted"> — {{ item[2] }}</span>
+          </div>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    <div class="card" style="padding:22px">
+      <h2 class="card-title" style="margin-bottom:14px">
+        <span class="card-title-icon" style="background:var(--accent-violet-glow)" aria-hidden="true">💡</span>
+        What You Get
+      </h2>
+      <ul style="list-style:none;padding:0;display:flex;flex-direction:column;gap:10px">
+        {% for item in [
+          ('📊', 'Risk Score 0–100', 'Calibrated probability of malicious behaviour'),
+          ('🔐', 'Privacy Exposure Score', 'Weighted sensitivity of requested permissions'),
+          ('🛠️', 'Step-by-Step Fix Plan', 'Counterfactual analysis — what to remove to lower the score'),
+          ('📄', 'PDF Report', 'Downloadable full security report for sharing'),
+        ] %}
+        <li style="display:flex;align-items:flex-start;gap:10px;font-size:0.875rem">
+          <span style="flex-shrink:0;font-size:16px">{{ item[0] }}</span>
+          <div>
+            <span style="font-weight:600;color:var(--text-primary)">{{ item[1] }}</span>
+            <span class="text-muted"> — {{ item[2] }}</span>
+          </div>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+
+  </div>
+</div>
+
+<!-- ── Scan overlay ───────────────────────────────────────────────────── -->
+<div id="scanOverlay" class="scan-overlay" role="dialog" aria-modal="true" aria-label="Analysis in progress" aria-live="assertive">
+  <div class="scan-card">
+    <div class="scan-pulse" aria-hidden="true">🛡</div>
+    <div class="scan-title">Analyzing APK</div>
+    <div id="scanStage" class="scan-stage">Validating APK structure…</div>
+    <div class="scan-progress-bar" role="progressbar" aria-label="Analysis progress" aria-valuetext="Analysis in progress">
+      <div class="scan-progress-fill"></div>
+    </div>
+    <p class="text-xs text-muted" style="margin-top:16px">
+      This may take 10–60 seconds depending on the APK size.
+    </p>
+  </div>
+</div>
+
+{% endblock %}

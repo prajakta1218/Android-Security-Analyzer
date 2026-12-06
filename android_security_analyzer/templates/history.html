@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% block title %}Scan History — NVID Android Security Analyzer{% endblock %}
+{% block breadcrumb %}Scan History{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
+    <div>
+      <h1 class="page-title">Scan History</h1>
+      <p class="page-subtitle">
+        {{ scans|length }} record(s) stored locally on this machine — never uploaded anywhere
+      </p>
+    </div>
+    {% if scans %}
+    <button class="btn btn-danger btn-sm" data-modal-open="clearModal"
+            aria-label="Clear all scan history">
+      🗑 Clear History
+    </button>
+    {% endif %}
+  </div>
+</div>
+
+{% if scans %}
+
+<!-- ── Filters & search ───────────────────────────────────────────────── -->
+<div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap">
+  <div class="search-bar" style="flex:1;min-width:220px" role="search">
+    <span class="search-icon" aria-hidden="true">🔍</span>
+    <input type="text" id="historySearch" placeholder="Search app name, package, or verdict…"
+           aria-label="Search scan history">
+  </div>
+  <div class="filter-bar" role="group" aria-label="Filter by risk level">
+    <button class="filter-chip active" data-risk="all">All</button>
+    <button class="filter-chip critical" data-risk="critical">Critical</button>
+    <button class="filter-chip high"     data-risk="high">High</button>
+    <button class="filter-chip medium"   data-risk="medium">Medium</button>
+    <button class="filter-chip low"      data-risk="low">Low</button>
+  </div>
+</div>
+
+<!-- ── History table ──────────────────────────────────────────────────── -->
+<div class="card" style="padding:0;overflow:hidden">
+  <div class="table-container">
+    <table id="historyTable" class="data-table" aria-label="Scan history">
+      <thead>
+        <tr>
+          <th data-sort="date">Date / Time</th>
+          <th data-sort="app">App Name</th>
+          <th data-sort="pkg">Package</th>
+          <th data-sort="risk" style="text-align:right">Risk Score</th>
+          <th>Verdict</th>
+          <th data-sort="after" style="text-align:right">After Fixes</th>
+          <th data-sort="privacy" style="text-align:right">Privacy</th>
+          <th data-sort="flags" style="text-align:right">Flags</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in scans %}
+        {% set lc = s.risk_level | lower if s.risk_level else
+                    ('critical' if s.risk_score >= 75 else
+                    ('high' if s.risk_score >= 50 else
+                    ('medium' if s.risk_score >= 25 else 'low'))) %}
+        <tr data-risk="{{ lc }}">
+          <td data-date="{{ s.scanned_at }}" class="text-xs text-muted" style="white-space:nowrap">
+            {{ s.scanned_at.replace('T', ' ')[:16] if s.scanned_at else '—' }}
+          </td>
+          <td data-val="{{ s.app_name }}" style="font-weight:600;color:var(--text-primary)">
+            {{ s.app_name }}
+          </td>
+          <td data-val="{{ s.package_name }}" class="cell-mono" style="font-size:0.78rem">
+            {{ s.package_name }}
+          </td>
+          <td data-val="{{ s.risk_score }}" style="text-align:right">
+            <span class="badge badge-{{ lc }}" style="font-size:0.78rem">{{ s.risk_score }}/100</span>
+          </td>
+          <td>
+            <span class="badge {% if s.prediction == 'Malicious' %}badge-critical{% else %}badge-ok{% endif %}">
+              {{ s.prediction }}
+            </span>
+            {% if s.risk_level %}
+            <span class="text-xs text-muted" style="margin-left:4px">({{ s.risk_level }})</span>
+            {% endif %}
+          </td>
+          <td data-val="{{ s.projected_risk if s.projected_risk is not none else 999 }}"
+              style="text-align:right;font-weight:600;color:var(--accent-primary)">
+            {{ s.projected_risk if s.projected_risk is not none else '—' }}
+          </td>
+          <td data-val="{{ s.privacy_score }}" style="text-align:right">
+            <span class="text-sm">{{ s.privacy_score }}/100</span>
+            {% if s.privacy_level %}
+            <span class="text-xs text-muted"> ({{ s.privacy_level }})</span>
+            {% endif %}
+          </td>
+          <td data-val="{{ s.advisory_flag_count if s.advisory_flag_count is not none else 0 }}"
+              style="text-align:right">
+            {% if s.advisory_flag_count %}
+              <span class="badge badge-warn">{{ s.advisory_flag_count }}</span>
+            {% else %}
+              <span class="text-muted text-xs">—</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% else %}
+
+<!-- Empty state -->
+<div class="empty-state">
+  <span class="empty-icon">📋</span>
+  <div class="empty-title">No scan history yet</div>
+  <div class="empty-text">Every APK you analyze is automatically recorded here for comparison and tracking.</div>
+  <a href="{{ url_for('scan_index') }}" class="btn btn-primary" style="margin-top:20px">Analyze an APK</a>
+</div>
+
+{% endif %}
+
+<!-- ── Clear history confirmation modal ──────────────────────────────── -->
+<div id="clearModal" class="modal-overlay" role="dialog" aria-modal="true"
+     aria-labelledby="clearModalTitle" aria-describedby="clearModalDesc">
+  <div class="modal">
+    <h2 id="clearModalTitle" class="modal-title">Clear Scan History?</h2>
+    <p id="clearModalDesc" class="modal-body">
+      This will permanently delete all <strong>{{ scans|length }}</strong> scan record(s) from the local database.
+      Individual APK files are not affected — only the history records will be removed.
+      <br><br>
+      <strong>This action cannot be undone.</strong>
+    </p>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" data-modal-close autofocus>Cancel</button>
+      <form action="{{ url_for('history_clear') }}" method="post" style="display:inline">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button type="submit" class="btn btn-danger">Yes, Clear All</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

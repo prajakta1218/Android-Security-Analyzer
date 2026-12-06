@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="midnight">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="NVID — Android Security Intelligence. AI-Powered Android Application Security Analysis.">
+  <title>{% block title %}NVID Android Security Analyzer{% endblock %}</title>
+
+  <!-- Prevent flash of wrong theme: read localStorage before first paint -->
+  <script>
+    (function(){
+      var t = localStorage.getItem('sentinel-theme');
+      if (!t) t = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'midnight';
+      document.documentElement.setAttribute('data-theme', t);
+      document.documentElement.classList.add('theme-ready');
+    })();
+  </script>
+
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/sentinel.css') }}">
+  {% block head_extra %}{% endblock %}
+</head>
+<body>
+
+<!-- Flask flash messages rendered as data attributes, consumed by JS toasts -->
+<div id="serverFlashes" aria-hidden="true" style="display:none">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+      <span data-flash="{{ message | e }}" data-type="{{ category }}"></span>
+    {% endfor %}
+  {% endwith %}
+</div>
+
+<div class="app-shell">
+
+  <!-- ═══════════════════════════════ SIDEBAR ═══════════════════════════════ -->
+  <nav id="sidebar" class="sidebar" aria-label="Main navigation">
+
+    <!-- Logo -->
+    <a href="{{ url_for('index') }}" class="sidebar-logo" aria-label="NVID Android Security Analyzer — Dashboard">
+      <div class="logo-icon" aria-hidden="true">🛡</div>
+      <div class="logo-text">
+        <div class="logo-name">NVID</div>
+        <div class="logo-tagline">Security Intelligence</div>
+      </div>
+    </a>
+
+    <!-- Nav links -->
+    <div class="sidebar-nav" role="list">
+      <div class="nav-section-label">Analysis</div>
+
+      <a href="{{ url_for('index') }}"
+         class="nav-item {% if page == 'dashboard' %}active{% endif %}"
+         role="listitem"
+         data-label="Dashboard"
+         aria-current="{% if page == 'dashboard' %}page{% endif %}">
+        <span class="nav-icon" aria-hidden="true">⊞</span>
+        <span class="nav-label">Dashboard</span>
+      </a>
+
+      <a href="{{ url_for('scan_index') }}"
+         class="nav-item {% if page == 'scan' %}active{% endif %}"
+         role="listitem"
+         data-label="Analyze APK"
+         aria-current="{% if page == 'scan' %}page{% endif %}">
+        <span class="nav-icon" aria-hidden="true">🔍</span>
+        <span class="nav-label">Analyze APK</span>
+      </a>
+
+      <a href="{{ url_for('batch_index') }}"
+         class="nav-item {% if page == 'batch' %}active{% endif %}"
+         role="listitem"
+         data-label="Batch Scanner"
+         aria-current="{% if page == 'batch' %}page{% endif %}">
+        <span class="nav-icon" aria-hidden="true">📦</span>
+        <span class="nav-label">Batch Scanner</span>
+      </a>
+
+      <div class="nav-section-label">Reports</div>
+
+      <a href="{{ url_for('history') }}"
+         class="nav-item {% if page == 'history' %}active{% endif %}"
+         role="listitem"
+         data-label="Scan History"
+         aria-current="{% if page == 'history' %}page{% endif %}">
+        <span class="nav-icon" aria-hidden="true">📋</span>
+        <span class="nav-label">Scan History</span>
+      </a>
+
+      <div class="nav-section-label">System</div>
+
+      <a href="{{ url_for('settings') }}"
+         class="nav-item {% if page == 'settings' %}active{% endif %}"
+         role="listitem"
+         data-label="Settings"
+         aria-current="{% if page == 'settings' %}page{% endif %}">
+        <span class="nav-icon" aria-hidden="true">⚙</span>
+        <span class="nav-label">Settings</span>
+      </a>
+    </div>
+
+    <!-- Collapse toggle -->
+    <button id="sidebarToggle" class="sidebar-toggle" aria-label="Collapse sidebar" aria-expanded="true">
+      <span class="toggle-icon" aria-hidden="true">◀</span>
+      <span class="toggle-label">Collapse</span>
+    </button>
+  </nav>
+
+  <!-- Mobile backdrop -->
+  <div id="sidebarBackdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+  <!-- ═══════════════════════════════ MAIN ═════════════════════════════════ -->
+  <div id="mainWrap" class="main-wrap">
+
+    <!-- Top bar -->
+    <header class="topbar" role="banner">
+      <div class="topbar-left">
+        <button id="mobileMenuBtn" class="mobile-menu-btn" aria-label="Open navigation menu" aria-expanded="false">
+          ☰
+        </button>
+        <nav aria-label="Breadcrumb">
+          <div class="breadcrumb">
+            <span>NVID</span>
+            <span class="breadcrumb-sep" aria-hidden="true">›</span>
+            <span class="breadcrumb-current">{% block breadcrumb %}Overview{% endblock %}</span>
+          </div>
+        </nav>
+      </div>
+
+      <div class="topbar-right">
+        <!-- Theme selector -->
+        <div class="theme-selector" role="radiogroup" aria-label="Select color theme">
+          <button class="theme-btn" data-theme="midnight" role="radio" aria-label="Midnight Cyber theme" title="Midnight Cyber"></button>
+          <button class="theme-btn" data-theme="emerald"  role="radio" aria-label="Emerald SOC theme"   title="Emerald SOC"></button>
+          <button class="theme-btn" data-theme="light"    role="radio" aria-label="Light Intelligence theme" title="Light Intelligence"></button>
+        </div>
+
+        <!-- Offline indicator -->
+        <div class="offline-badge" title="All analysis runs locally — no data leaves your machine" aria-label="Offline mode — no data sent externally">
+          <span class="offline-dot" aria-hidden="true"></span>
+          <span class="offline-text">Offline</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Page content -->
+    <main id="pageContent" class="page-content" tabindex="-1">
+      {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer style="padding:16px 28px;border-top:1px solid var(--border-subtle);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+      <span style="font-size:0.75rem;color:var(--text-muted)">
+        © {{ current_year }} NVID Android Security Analyzer &nbsp;·&nbsp; Runs entirely offline
+      </span>
+      <span style="font-size:0.75rem;color:var(--text-muted)">
+        No APK data is ever uploaded to an external server
+      </span>
+    </footer>
+
+  </div><!-- /main-wrap -->
+</div><!-- /app-shell -->
+
+<!-- Toast container (JS-rendered) -->
+<div id="flashStack" class="flash-stack" role="status" aria-live="polite" aria-atomic="false"></div>
+
+<!-- Chart.js (local, offline) -->
+<script src="{{ url_for('static', filename='js/chart.umd.min.js') }}"></script>
+<!-- NVID App JS -->
+<script src="{{ url_for('static', filename='js/sentinel.js') }}"></script>
+
+{% block scripts %}{% endblock %}
+</body>
+</html>

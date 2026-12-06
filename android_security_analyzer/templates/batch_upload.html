@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% block title %}Batch Scanner — NVID Android Security Analyzer{% endblock %}
+{% block breadcrumb %}Batch Scanner{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">Batch Scanner</h1>
+  <p class="page-subtitle">Upload multiple APKs at once and get a ranked security summary</p>
+</div>
+
+<div class="grid-2" style="gap:24px;align-items:start">
+
+  <!-- ── Upload form ───────────────────────────────────────────────────── -->
+  <div>
+    <div class="card" style="padding:28px">
+      <form id="batchForm" action="{{ url_for('batch_analyze_route') }}" method="post"
+            enctype="multipart/form-data" novalidate>
+
+        <!-- Drop zone -->
+        <div id="batchUploadZone" class="upload-zone" style="padding:40px 30px"
+             aria-label="Multi-APK upload area. Click or drag and drop files here.">
+          <span class="upload-icon" aria-hidden="true">📦</span>
+          <div class="upload-title">Drop APK files here</div>
+          <div class="upload-hint">or click to browse — multiple files supported</div>
+
+          <label for="batchInput" class="btn btn-secondary" style="cursor:pointer;margin:0">
+            Browse Files
+          </label>
+          <input type="file" id="batchInput" name="apk_files" accept=".apk" multiple
+                 aria-label="Select multiple APK files" style="display:none">
+
+          <div class="upload-constraints">
+            <span class="upload-constraint"><span aria-hidden="true">📎</span> .apk files only</span>
+            <span class="upload-constraint"><span aria-hidden="true">💾</span> Max 100 MB each</span>
+            <span class="upload-constraint"><span aria-hidden="true">📊</span> Ranked by risk</span>
+          </div>
+        </div>
+
+        <!-- File list -->
+        <div style="margin-top:18px">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+            <span class="text-sm font-semibold" id="batchCount" aria-live="polite">0 files</span>
+            <button id="batchClearAll" type="button" class="btn btn-ghost btn-sm"
+                    aria-label="Remove all selected files">Clear All</button>
+          </div>
+          <div id="batchFileList" class="batch-file-list" role="list" aria-label="Selected APK files">
+            <p class="text-muted text-sm" style="padding:8px 0">No files selected yet.</p>
+          </div>
+        </div>
+
+        <!-- Submit -->
+        <div style="margin-top:20px;display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+          <button id="batchAnalyzeBtn" type="submit" class="btn btn-primary btn-lg" disabled>
+            <span aria-hidden="true">🚀</span> Analyze All APKs
+          </button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+
+  <!-- ── Info panels ───────────────────────────────────────────────────── -->
+  <div style="display:flex;flex-direction:column;gap:16px">
+
+    <div class="card" style="padding:22px">
+      <h2 class="card-title" style="margin-bottom:14px">
+        <span class="card-title-icon" style="background:var(--accent-glow)" aria-hidden="true">📊</span>
+        What You Get
+      </h2>
+      <ul style="list-style:none;padding:0;display:flex;flex-direction:column;gap:10px">
+        {% for item in [
+          ('🏆', 'Ranked Results', 'Riskiest app shown first'),
+          ('📈', 'Risk + Privacy Score', 'Side-by-side comparison for every APK'),
+          ('🛠️', 'Projected Fix Score', 'What the risk becomes after applying recommendations'),
+          ('📋', 'Auto-saved to History', 'Every successful scan is recorded automatically'),
+        ] %}
+        <li style="display:flex;align-items:flex-start;gap:10px;font-size:0.875rem">
+          <span style="flex-shrink:0;font-size:16px">{{ item[0] }}</span>
+          <div>
+            <span style="font-weight:600;color:var(--text-primary)">{{ item[1] }}</span>
+            <span class="text-muted"> — {{ item[2] }}</span>
+          </div>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    <div class="card" style="padding:22px">
+      <h2 class="card-title" style="margin-bottom:14px">
+        <span class="card-title-icon" style="background:var(--accent-violet-glow)" aria-hidden="true">💡</span>
+        Good For
+      </h2>
+      <ul style="list-style:none;padding:0;display:flex;flex-direction:column;gap:8px">
+        {% for tip in [
+          'Auditing a folder of apps at once',
+          'Comparing several similar apps quickly',
+          'Spot-checking before deploying an app store',
+          'Security review of a device app inventory',
+        ] %}
+        <li style="display:flex;align-items:center;gap:8px;font-size:0.875rem;color:var(--text-secondary)">
+          <span style="color:var(--risk-low);font-weight:700;flex-shrink:0">›</span> {{ tip }}
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+
+  </div>
+</div>
+
+<!-- ── Scan overlay ───────────────────────────────────────────────────── -->
+<div id="scanOverlay" class="scan-overlay" role="dialog" aria-modal="true"
+     aria-label="Batch analysis in progress" aria-live="assertive">
+  <div class="scan-card">
+    <div class="scan-pulse" aria-hidden="true">📦</div>
+    <div class="scan-title">Batch Analysis Running</div>
+    <div id="scanStage" class="scan-stage">Analyzing APKs sequentially…</div>
+    <div class="scan-progress-bar" role="progressbar" aria-label="Batch analysis progress">
+      <div class="scan-progress-fill"></div>
+    </div>
+    <p class="text-xs text-muted" style="margin-top:16px">
+      Each APK takes 10–60 seconds. Please wait for all results.
+    </p>
+  </div>
+</div>
+
+{% endblock %}

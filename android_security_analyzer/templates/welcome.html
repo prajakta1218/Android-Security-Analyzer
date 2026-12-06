@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="NVID — Android Security Intelligence. Analyze Android applications, discover potential security vulnerabilities, and gain insights into application safety.">
+  <title>NVID — Android Security Intelligence</title>
+
+  <!-- Offline Inter font (same woff2 files bundled by the project) -->
+  <style>
+    @font-face {
+      font-family: 'Inter';
+      font-style: normal;
+      font-weight: 300;
+      font-display: swap;
+      src: url("{{ url_for('static', filename='fonts/inter-latin-300-normal.woff2') }}") format('woff2');
+    }
+    @font-face {
+      font-family: 'Inter';
+      font-style: normal;
+      font-weight: 400;
+      font-display: swap;
+      src: url("{{ url_for('static', filename='fonts/inter-latin-400-normal.woff2') }}") format('woff2');
+    }
+    @font-face {
+      font-family: 'Inter';
+      font-style: normal;
+      font-weight: 500;
+      font-display: swap;
+      src: url("{{ url_for('static', filename='fonts/inter-latin-500-normal.woff2') }}") format('woff2');
+    }
+    @font-face {
+      font-family: 'Inter';
+      font-style: normal;
+      font-weight: 600;
+      font-display: swap;
+      src: url("{{ url_for('static', filename='fonts/inter-latin-600-normal.woff2') }}") format('woff2');
+    }
+    @font-face {
+      font-family: 'Inter';
+      font-style: normal;
+      font-weight: 700;
+      font-display: swap;
+      src: url("{{ url_for('static', filename='fonts/inter-latin-700-normal.woff2') }}") format('woff2');
+    }
+  </style>
+
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/nvid.css') }}">
+</head>
+<body class="nvid-welcome">
+
+<!-- ── Animated gradient background ──────────────────────── -->
+<div class="nvid-bg-gradient" aria-hidden="true"></div>
+
+<!-- ── Canvas (particles + network nodes) ─────────────────── -->
+<canvas id="nvid-canvas" aria-hidden="true"></canvas>
+
+<!-- ── Mouse-following light (desktop only) ───────────────── -->
+<div id="nvid-mouse-light" class="mouse-light" aria-hidden="true"></div>
+
+<!-- ── Page-exit fade cover ───────────────────────────────── -->
+<div id="nvid-transition-cover" class="nvid-transition-cover" aria-hidden="true"></div>
+
+<!-- ══════════════════════════════════════════════════════════
+     PAGE WRAPPER
+══════════════════════════════════════════════════════════ -->
+<div class="nvid-page">
+
+  <!-- ── Navbar ─────────────────────────────────────────────── -->
+  <nav id="nvid-nav" class="nvid-nav" role="navigation" aria-label="NVID main navigation">
+
+    <!-- Brand logo -->
+    <a href="{{ url_for('welcome') }}" class="nvid-logo" aria-label="NVID — Android Security Intelligence home">
+      <div class="nvid-logo-icon" aria-hidden="true">
+        <!-- Inline SVG shield + circuit — no external files required -->
+        <svg viewBox="0 0 40 44" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="NVID shield logo">
+          <!-- Shield body -->
+          <path d="M20 2L4 8.5V20C4 30 12 38.5 20 42C28 38.5 36 30 36 20V8.5L20 2Z"
+                fill="url(#shield-fill)" stroke="url(#shield-stroke)" stroke-width="1.2"/>
+          <!-- Circuit lines inside shield -->
+          <line x1="12" y1="18" x2="17" y2="18" stroke="#00c8ff" stroke-width="1" stroke-linecap="round" opacity="0.8"/>
+          <line x1="17" y1="18" x2="17" y2="22" stroke="#00c8ff" stroke-width="1" stroke-linecap="round" opacity="0.8"/>
+          <line x1="17" y1="22" x2="23" y2="22" stroke="#00c8ff" stroke-width="1" stroke-linecap="round" opacity="0.8"/>
+          <line x1="23" y1="22" x2="23" y2="18" stroke="#00c8ff" stroke-width="1" stroke-linecap="round" opacity="0.8"/>
+          <line x1="23" y1="18" x2="28" y2="18" stroke="#00c8ff" stroke-width="1" stroke-linecap="round" opacity="0.8"/>
+          <!-- Node dots -->
+          <circle cx="12" cy="18" r="1.5" fill="#00c8ff" opacity="0.9"/>
+          <circle cx="20" cy="14" r="1.5" fill="#2979ff" opacity="0.9"/>
+          <circle cx="28" cy="18" r="1.5" fill="#00c8ff" opacity="0.9"/>
+          <circle cx="17" cy="22" r="1.2" fill="#7c3aed" opacity="0.8"/>
+          <circle cx="23" cy="22" r="1.2" fill="#7c3aed" opacity="0.8"/>
+          <!-- Top scan line accent -->
+          <line x1="14" y1="14" x2="26" y2="14" stroke="#2979ff" stroke-width="0.8" stroke-linecap="round" opacity="0.6"/>
+          <!-- Gradient defs -->
+          <defs>
+            <linearGradient id="shield-fill" x1="20" y1="2" x2="20" y2="42" gradientUnits="userSpaceOnUse">
+              <stop offset="0%"   stop-color="#0a1940" stop-opacity="0.9"/>
+              <stop offset="100%" stop-color="#04122a" stop-opacity="0.8"/>
+            </linearGradient>
+            <linearGradient id="shield-stroke" x1="4" y1="2" x2="36" y2="42" gradientUnits="userSpaceOnUse">
+              <stop offset="0%"   stop-color="#00c8ff"/>
+              <stop offset="50%"  stop-color="#2979ff"/>
+              <stop offset="100%" stop-color="#7c3aed"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+      <div class="nvid-logo-wordmark">
+        <span class="nvid-logo-name">NVID</span>
+        <span class="nvid-logo-sub">Security Intelligence</span>
+      </div>
+    </a>
+
+    <!-- Desktop nav links -->
+    <div id="nvid-nav-links" class="nvid-nav-links" role="list">
+      <a href="#features" class="nvid-nav-link" role="listitem">Features</a>
+      <a href="{{ url_for('index') }}"
+         class="nvid-nav-link nvid-nav-cta nvid-exit-link"
+         role="listitem"
+         aria-label="Open the security analyzer dashboard">
+        Launch Dashboard →
+      </a>
+    </div>
+
+    <!-- Mobile hamburger -->
+    <button id="nvid-hamburger"
+            class="nvid-nav-hamburger"
+            aria-label="Toggle navigation menu"
+            aria-expanded="false"
+            aria-controls="nvid-nav-links">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+
+  </nav><!-- /nvid-nav -->
+
+
+  <!-- ══════════════════════════════════════════════════════════
+       HERO SECTION
+  ══════════════════════════════════════════════════════════ -->
+  <section class="nvid-hero" aria-labelledby="nvid-hero-heading">
+
+    <!-- ── Left: text content ─────────────────────────────── -->
+    <div class="nvid-hero-left">
+
+      <!-- Eyebrow label -->
+      <div class="nvid-eyebrow" role="text" aria-label="Android Security Intelligence Platform">
+        <span class="nvid-eyebrow-dot" aria-hidden="true"></span>
+        Android Security Intelligence
+      </div>
+
+      <!-- Main headline -->
+      <h1 id="nvid-hero-heading" class="nvid-headline">
+        Uncover Threats.
+        <span class="nvid-headline-accent">Secure Every Device.</span>
+      </h1>
+
+      <!-- Subheadline -->
+      <p class="nvid-subhead">
+        Analyze Android applications, discover potential security vulnerabilities,
+        and gain deep insights into application safety — all running privately on your machine.
+      </p>
+
+      <!-- Feature pills -->
+      <div class="nvid-features-row" role="list" aria-label="Key capabilities">
+        <span class="nvid-feature-pill" role="listitem">
+          <span class="nvid-feature-pill-icon" aria-hidden="true">🔬</span>
+          Application Security Analysis
+        </span>
+        <span class="nvid-feature-pill" role="listitem">
+          <span class="nvid-feature-pill-icon" aria-hidden="true">🎯</span>
+          Threat &amp; Vulnerability Insights
+        </span>
+        <span class="nvid-feature-pill" role="listitem">
+          <span class="nvid-feature-pill-icon" aria-hidden="true">📄</span>
+          Clear Security Reports
+        </span>
+      </div>
+
+      <!-- CTA buttons -->
+      <div class="nvid-cta-row">
+
+        <!-- Primary: Get Started -->
+        <a href="{{ url_for('index') }}"
+           class="nvid-btn-primary nvid-exit-link"
+           id="nvid-get-started"
+           aria-label="Get started — open the NVID security dashboard">
+          Get Started
+          <span class="btn-arrow" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+              <path d="M3 9h12M10 4l5 5-5 5" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+        </a>
+
+        <!-- Secondary: Explore Features (smooth scroll) -->
+        <a href="#features" class="nvid-btn-ghost" aria-label="Scroll to features section">
+          Explore Features
+          <span class="ghost-arrow" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <path d="M8 3v10M4 9l4 4 4-4" stroke="currentColor" stroke-width="1.8"
+                    stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+        </a>
+
+      </div><!-- /cta-row -->
+
+    </div><!-- /hero-left -->
+
+
+    <!-- ── Right: security panel ──────────────────────────── -->
+    <div class="nvid-hero-right" aria-hidden="true">
+      <div class="nvid-orb-wrap">
+
+        <!-- Decorative rotating rings -->
+        <div class="nvid-orb-ring"></div>
+        <div class="nvid-orb-ring-2"></div>
+        <div class="nvid-orb-ring-3"></div>
+
+        <!-- Glassmorphism panel -->
+        <div class="nvid-security-panel" role="presentation">
+
+          <!-- Shield illustration with laser scan -->
+          <div class="panel-shield-wrap">
+            <svg class="panel-shield" viewBox="0 0 80 88" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Outer shield -->
+              <path d="M40 4L8 17V40C8 60 24 77 40 84C56 77 72 60 72 40V17L40 4Z"
+                    fill="url(#ps-fill)" stroke="url(#ps-stroke)" stroke-width="1.5"/>
+              <!-- Inner circuit pattern -->
+              <line x1="24" y1="36" x2="34" y2="36" stroke="#00c8ff" stroke-width="1.2" stroke-linecap="round" opacity="0.9"/>
+              <line x1="34" y1="36" x2="34" y2="44" stroke="#00c8ff" stroke-width="1.2" stroke-linecap="round" opacity="0.9"/>
+              <line x1="34" y1="44" x2="46" y2="44" stroke="#00c8ff" stroke-width="1.2" stroke-linecap="round" opacity="0.9"/>
+              <line x1="46" y1="44" x2="46" y2="36" stroke="#00c8ff" stroke-width="1.2" stroke-linecap="round" opacity="0.9"/>
+              <line x1="46" y1="36" x2="56" y2="36" stroke="#00c8ff" stroke-width="1.2" stroke-linecap="round" opacity="0.9"/>
+              <!-- Horizontal scan accent -->
+              <line x1="28" y1="28" x2="52" y2="28" stroke="#2979ff" stroke-width="1" stroke-linecap="round" opacity="0.7"/>
+              <line x1="28" y1="52" x2="52" y2="52" stroke="#2979ff" stroke-width="1" stroke-linecap="round" opacity="0.5"/>
+              <!-- Node dots -->
+              <circle cx="24" cy="36" r="2.5" fill="#00c8ff" opacity="1"/>
+              <circle cx="40" cy="28" r="2.5" fill="#2979ff" opacity="1"/>
+              <circle cx="56" cy="36" r="2.5" fill="#00c8ff" opacity="1"/>
+              <circle cx="34" cy="44" r="2"   fill="#7c3aed" opacity="0.9"/>
+              <circle cx="46" cy="44" r="2"   fill="#7c3aed" opacity="0.9"/>
+              <circle cx="40" cy="60" r="2"   fill="#00c8ff" opacity="0.7"/>
+              <!-- Gradient defs -->
+              <defs>
+                <linearGradient id="ps-fill" x1="40" y1="4" x2="40" y2="84" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%"   stop-color="#0d2050" stop-opacity="0.95"/>
+                  <stop offset="100%" stop-color="#060f28" stop-opacity="0.9"/>
+                </linearGradient>
+                <linearGradient id="ps-stroke" x1="8" y1="4" x2="72" y2="84" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%"   stop-color="#00c8ff"/>
+                  <stop offset="50%"  stop-color="#2979ff"/>
+                  <stop offset="100%" stop-color="#7c3aed"/>
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+
+          <!-- Engine label -->
+          <div class="panel-engine-name">NVID Security Engine</div>
+          <div class="panel-status-text">Ready to Analyze</div>
+
+          <!-- Scan sweep bar -->
+          <div class="panel-scan-bar" role="presentation" aria-hidden="true">
+            <div class="panel-scan-fill"></div>
+          </div>
+
+          <!-- Status indicators (decorative UI elements only — not real data) -->
+          <div class="panel-indicators" role="list" aria-label="System status indicators">
+
+            <div class="panel-indicator" role="listitem">
+              <span class="indicator-dot cyan" aria-hidden="true"></span>
+              <span class="indicator-label">Static Analysis Engine</span>
+              <span style="font-size:0.7rem;color:rgba(0,200,255,0.6);font-weight:600">READY</span>
+            </div>
+
+            <div class="panel-indicator" role="listitem">
+              <span class="indicator-dot blue" aria-hidden="true"></span>
+              <span class="indicator-label">ML Classifier</span>
+              <span style="font-size:0.7rem;color:rgba(41,121,255,0.7);font-weight:600">LOADED</span>
+            </div>
+
+            <div class="panel-indicator" role="listitem">
+              <span class="indicator-dot violet" aria-hidden="true"></span>
+              <span class="indicator-label">Report Generator</span>
+              <span style="font-size:0.7rem;color:rgba(124,58,237,0.7);font-weight:600">ONLINE</span>
+            </div>
+
+          </div><!-- /panel-indicators -->
+
+        </div><!-- /nvid-security-panel -->
+      </div><!-- /nvid-orb-wrap -->
+    </div><!-- /hero-right -->
+
+  </section><!-- /nvid-hero -->
+
+
+  <!-- ══════════════════════════════════════════════════════════
+       FEATURES SECTION
+  ══════════════════════════════════════════════════════════ -->
+  <div class="nvid-divider" aria-hidden="true"></div>
+
+  <section id="features" class="nvid-features" aria-labelledby="features-heading">
+
+    <p class="section-label" aria-hidden="true">What NVID Does</p>
+    <h2 id="features-heading" class="section-title">
+      Intelligent Security, From APK to Report
+    </h2>
+    <p class="section-sub">
+      Everything you need to understand the security posture of an Android application,
+      explained clearly and generated entirely offline.
+    </p>
+
+    <div class="nvid-feature-cards" role="list">
+
+      <!-- Card 1 -->
+      <article class="nvid-feature-card" role="listitem" aria-labelledby="feat1-title">
+        <div class="feat-card-icon" aria-hidden="true">🔬</div>
+        <h3 id="feat1-title" class="feat-card-title">Application Security Analysis</h3>
+        <p class="feat-card-body">
+          Deep-dives into APK bytecode and the Android manifest to extract
+          permissions, intent filters, API calls, and shell commands.
+          Uses 215 Drebin features with a trained Random Forest / XGBoost classifier.
+        </p>
+      </article>
+
+      <!-- Card 2 -->
+      <article class="nvid-feature-card" role="listitem" aria-labelledby="feat2-title">
+        <div class="feat-card-icon" aria-hidden="true">🎯</div>
+        <h3 id="feat2-title" class="feat-card-title">Threat &amp; Vulnerability Insights</h3>
+        <p class="feat-card-body">
+          Produces a 0–100 risk score, a privacy exposure score, and SHAP-based
+          explanations that show exactly which features drove the classification —
+          not just a verdict, but the reasoning behind it.
+        </p>
+      </article>
+
+      <!-- Card 3 -->
+      <article class="nvid-feature-card" role="listitem" aria-labelledby="feat3-title">
+        <div class="feat-card-icon" aria-hidden="true">📄</div>
+        <h3 id="feat3-title" class="feat-card-title">Clear Security Reports</h3>
+        <p class="feat-card-body">
+          Generates a step-by-step counterfactual remediation plan and a
+          downloadable PDF report — all computed locally, with no data ever
+          leaving your machine.
+        </p>
+      </article>
+
+    </div><!-- /nvid-feature-cards -->
+
+    <!-- Bottom CTA inside features section -->
+    <div style="display:flex;justify-content:center;margin-top:52px">
+      <a href="{{ url_for('index') }}"
+         class="nvid-btn-primary nvid-exit-link"
+         aria-label="Open the NVID security analyzer dashboard">
+        Open the Dashboard
+        <span class="btn-arrow" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+            <path d="M3 9h12M10 4l5 5-5 5" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+      </a>
+    </div>
+
+  </section><!-- /nvid-features -->
+
+
+  <!-- ── Divider ─────────────────────────────────────────────── -->
+  <div class="nvid-divider" aria-hidden="true"></div>
+
+
+  <!-- ── Footer ─────────────────────────────────────────────── -->
+  <footer class="nvid-footer" role="contentinfo">
+
+    <a href="{{ url_for('welcome') }}" class="nvid-footer-brand" aria-label="NVID home">
+      <!-- Tiny inline shield -->
+      <svg width="22" height="24" viewBox="0 0 40 44" fill="none" aria-hidden="true">
+        <path d="M20 2L4 8.5V20C4 30 12 38.5 20 42C28 38.5 36 30 36 20V8.5L20 2Z"
+              fill="rgba(10,25,64,0.8)" stroke="url(#fs-stroke)" stroke-width="1.2"/>
+        <circle cx="20" cy="20" r="3" fill="#00c8ff" opacity="0.8"/>
+        <defs>
+          <linearGradient id="fs-stroke" x1="4" y1="2" x2="36" y2="42" gradientUnits="userSpaceOnUse">
+            <stop offset="0%"   stop-color="#00c8ff"/>
+            <stop offset="100%" stop-color="#7c3aed"/>
+          </linearGradient>
+        </defs>
+      </svg>
+      <span class="nvid-footer-name">NVID</span>
+    </a>
+
+    <span class="nvid-footer-copy">
+      Android Security Intelligence Platform
+    </span>
+
+    <span class="nvid-footer-note">
+      <svg width="13" height="13" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+        <rect x="1" y="5" width="12" height="8" rx="1.5" stroke="#00c8ff" stroke-width="1.1" opacity="0.6"/>
+        <path d="M4 5V3.5a3 3 0 016 0V5" stroke="#00c8ff" stroke-width="1.1" stroke-linecap="round" opacity="0.6"/>
+      </svg>
+      Fully offline — no data leaves your machine
+    </span>
+
+  </footer>
+
+</div><!-- /nvid-page -->
+
+<!-- nvid.js — welcome page interactions (no external dependencies) -->
+<script src="{{ url_for('static', filename='js/nvid.js') }}"></script>
+
+</body>
+</html>

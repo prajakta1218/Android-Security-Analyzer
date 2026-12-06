@@ -1,0 +1,626 @@
+{% extends "base.html" %}
+{% set ex  = report.extracted %}
+{% set rem = report.remediation %}
+{% set risk_lc = report.risk_level | lower %}
+{% set priv_lc = report.privacy.level | lower %}
+
+{% block title %}Report — {{ report.app_name }} — NVID Android Security Analyzer{% endblock %}
+{% block breadcrumb %}Security Report{% endblock %}
+
+{% block content %}
+
+<!-- ── Report hero ────────────────────────────────────────────────────── -->
+<div class="report-hero">
+  <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:16px">
+    <div style="flex:1;min-width:0">
+      <h1 class="report-app-name">{{ report.app_name }}</h1>
+      <div class="report-package">
+        {{ report.package_name }}
+        <button class="btn btn-ghost btn-sm" data-copy="{{ report.package_name }}"
+                aria-label="Copy package name" style="margin-left:6px;padding:2px 8px;font-size:0.7rem">
+          Copy
+        </button>
+      </div>
+      <div class="report-meta" style="margin-top:10px">
+        <span class="meta-tag">
+          <span aria-hidden="true">📂</span> {{ report.category | capitalize }}
+        </span>
+        <span class="meta-tag">
+          <span aria-hidden="true">🤖</span> {{ report.model_name }}
+        </span>
+        <span class="meta-tag">
+          <span aria-hidden="true">⏱</span> {{ report.analysis_time_seconds }}s
+        </span>
+        {% if report.previous_scan %}
+          {% if report.risk_score > report.previous_scan.risk_score %}
+          <span class="meta-tag trend-up" title="vs last scan on {{ report.previous_scan.scanned_at[:10] }}">
+            <span aria-hidden="true">📈</span> Risk up from {{ report.previous_scan.risk_score }}
+          </span>
+          {% elif report.risk_score < report.previous_scan.risk_score %}
+          <span class="meta-tag trend-down" title="vs last scan on {{ report.previous_scan.scanned_at[:10] }}">
+            <span aria-hidden="true">📉</span> Risk down from {{ report.previous_scan.risk_score }}
+          </span>
+          {% else %}
+          <span class="meta-tag trend-same" title="vs last scan on {{ report.previous_scan.scanned_at[:10] }}">
+            <span aria-hidden="true">➡️</span> Unchanged ({{ report.risk_score }})
+          </span>
+          {% endif %}
+        {% endif %}
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+      <a href="{{ url_for('index') }}" class="btn btn-secondary btn-sm">← Dashboard</a>
+      <a href="{{ url_for('download_pdf', report_id=report.report_id) }}"
+         class="btn btn-primary btn-sm"
+         aria-label="Download PDF security report for {{ report.app_name }}">
+        <span aria-hidden="true">⬇</span> PDF Report
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- ── Advice banner ──────────────────────────────────────────────────── -->
+<div class="advice-banner advice-{{ rem.advice.tone }}" role="alert">
+  <span class="advice-icon" aria-hidden="true">
+    {% if rem.advice.tone == 'danger' %}🚨{% elif rem.advice.tone == 'warning' %}⚠️{% elif rem.advice.tone == 'caution' %}⚡{% else %}✅{% endif %}
+  </span>
+  <div class="advice-banner-content">
+    <div class="advice-banner-title">{{ rem.advice.title }}</div>
+    <div class="advice-banner-text">{{ rem.advice.text }}</div>
+  </div>
+</div>
+
+<!-- ── Score cards ────────────────────────────────────────────────────── -->
+<div class="score-grid">
+
+  <!-- Risk score -->
+  <div class="score-card risk-{{ risk_lc }}" role="region" aria-label="Risk score">
+    <div class="score-label">Risk Score</div>
+    <div class="score-value">{{ report.risk_score }}<span class="score-max">/100</span></div>
+    <div class="score-sublabel">{{ report.prediction }} · {{ report.risk_level }} risk</div>
+    <div style="margin-top:10px;font-size:0.72rem;color:var(--text-muted)">
+      Confidence: {{ (report.malicious_probability * 100)|round|int }}%
+    </div>
+  </div>
+
+  <!-- Privacy score -->
+  <div class="score-card privacy-{{ priv_lc }}" role="region" aria-label="Privacy exposure score">
+    <div class="score-label">Privacy Exposure</div>
+    <div class="score-value">{{ report.privacy.score }}<span class="score-max">/100</span></div>
+    <div class="score-sublabel">{{ report.privacy.level }}</div>
+    <div style="margin-top:10px;font-size:0.72rem;color:var(--text-muted)">
+      {{ report.privacy.contributing_permissions|length }} sensitive permission(s)
+    </div>
+  </div>
+
+  <!-- Projected score -->
+  <div class="score-card projected" role="region" aria-label="Projected risk score after applying fixes">
+    <div class="score-label">Projected After Fixes</div>
+    <div class="score-value">{{ rem.risk_after }}<span class="score-max">/100</span></div>
+    <div class="score-sublabel">{{ rem.level_after }} risk{% if rem.reduction > 0 %} (−{{ rem.reduction }}){% endif %}</div>
+    <div style="margin-top:10px;font-size:0.72rem;color:var(--text-muted)">
+      {{ rem.steps|length }} fix step(s) identified
+    </div>
+  </div>
+
+</div>
+
+<!-- ── Extracted features ─────────────────────────────────────────────── -->
+<div class="report-section">
+  <div class="report-section-header" aria-controls="featBody" aria-expanded="true">
+    <h2 class="section-title">
+      <span class="section-icon" aria-hidden="true">🔬</span>
+      Features Extracted from APK
+    </h2>
+    <span class="section-toggle" aria-hidden="true">▾</span>
+  </div>
+  <div id="featBody" class="report-section-body">
+    <p class="text-sm text-muted" style="margin-bottom:16px">
+      The APK was converted into <strong>{{ report.n_features }} Drebin features</strong> — the exact columns
+      the {{ report.model_name }} classifier was trained on. Each feature is simply present (1) or absent (0).
+    </p>
+
+    <!-- Feature tiles -->
+    <div class="feat-tiles">
+      <div class="feat-tile">
+        <div class="feat-tile-num">{{ ex.permissions.total }}</div>
+        <div class="feat-tile-label">Permissions</div>
+        <div class="feat-tile-sub">{{ ex.permissions.dangerous|length }} dangerous</div>
+      </div>
+      <div class="feat-tile">
+        <div class="feat-tile-num">{{ ex.intents.total }}</div>
+        <div class="feat-tile-label">Intents</div>
+        <div class="feat-tile-sub">{{ ex.intents.suspicious|length }} suspicious</div>
+      </div>
+      <div class="feat-tile">
+        <div class="feat-tile-num">{{ ex.api_calls.total }}</div>
+        <div class="feat-tile-label">API Calls</div>
+        <div class="feat-tile-sub">of 69 monitored</div>
+      </div>
+      <div class="feat-tile">
+        <div class="feat-tile-num">{{ ex.commands.total }}</div>
+        <div class="feat-tile-label">Shell Commands</div>
+        <div class="feat-tile-sub">of 7 monitored</div>
+      </div>
+      <div class="feat-tile">
+        <div class="feat-tile-num">{{ ex.structural.activities + ex.structural.services + ex.structural.receivers + ex.structural.providers }}</div>
+        <div class="feat-tile-label">Components</div>
+        <div class="feat-tile-sub">{{ ex.structural.exported_components }} exported</div>
+      </div>
+    </div>
+
+    <!-- Permissions -->
+    <div class="feat-block open">
+      <div class="feat-block-header" role="button" tabindex="0"
+           aria-label="Toggle permissions section" aria-expanded="true">
+        <span class="feat-block-title">
+          <span aria-hidden="true">🔑</span>
+          Permissions
+          <span class="feat-block-count">{{ ex.permissions.total }}</span>
+          <span class="feat-block-count" style="background:var(--risk-critical-bg);color:var(--risk-critical)">{{ ex.permissions.in_model }} model-known</span>
+        </span>
+        <span class="feat-block-chevron" aria-hidden="true">▾</span>
+      </div>
+      <div class="feat-block-body">
+        {% if ex.permissions.requested %}
+        <div class="chip-cloud">
+          {% for perm in ex.permissions.requested %}
+          <span class="chip {% if perm in ex.permissions.dangerous %}chip-danger{% else %}chip-normal{% endif %}"
+                title="{{ perm }}">{{ perm.split('.')[-1] }}</span>
+          {% endfor %}
+        </div>
+        <p class="text-xs text-muted" style="margin-top:10px">
+          Red chips are dangerous / high-sensitivity permissions.
+          {% if ex.permissions.component_bound %}
+          Includes permissions declared on components (accessibility / admin / notification-listener).
+          {% endif %}
+        </p>
+        {% else %}
+        <p class="text-sm text-muted">This app requests no permissions.</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Intents -->
+    <div class="feat-block open">
+      <div class="feat-block-header" role="button" tabindex="0"
+           aria-label="Toggle intents section" aria-expanded="true">
+        <span class="feat-block-title">
+          <span aria-hidden="true">📡</span>
+          Intent Filters
+          <span class="feat-block-count">{{ ex.intents.total }}</span>
+        </span>
+        <span class="feat-block-chevron" aria-hidden="true">▾</span>
+      </div>
+      <div class="feat-block-body">
+        {% if ex.intents.all %}
+        <div class="chip-cloud">
+          {% for it in ex.intents.all %}
+          <span class="chip {% if it in ex.intents.suspicious %}chip-danger{% else %}chip-normal{% endif %}"
+                title="{{ it }}">{{ it.split('.')[-1] }}</span>
+          {% endfor %}
+        </div>
+        <p class="text-xs text-muted" style="margin-top:10px">
+          Red = commonly abused (boot receiver, outgoing calls, app installs).
+          The model checks 24 specific intent actions{% if ex.intents.matched %}; this app matches {{ ex.intents.matched|length }}{% endif %}.
+        </p>
+        {% else %}
+        <p class="text-sm text-muted">No intent filters declared.</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- API calls -->
+    <div class="feat-block open">
+      <div class="feat-block-header" role="button" tabindex="0"
+           aria-label="Toggle API calls section" aria-expanded="true">
+        <span class="feat-block-title">
+          <span aria-hidden="true">⚙️</span>
+          API Calls
+          <span class="feat-block-count">{{ ex.api_calls.total }} of 69</span>
+        </span>
+        <span class="feat-block-chevron" aria-hidden="true">▾</span>
+      </div>
+      <div class="feat-block-body">
+        {% if ex.api_calls.detected %}
+        <ul class="api-list" role="list">
+          {% for a in ex.api_calls.detected %}
+          <li class="api-item" role="listitem">
+            <span class="dot {{ 'dot-danger' if a.suspicious else 'dot-info' }}" aria-hidden="true"></span>
+            <span class="api-label">{{ a.label.replace('API: ', '') }}</span>
+            <code class="api-code">{{ a.api }}</code>
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <p class="text-sm text-muted">None of the 69 monitored API patterns found in bytecode.</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Commands -->
+    <div class="feat-block">
+      <div class="feat-block-header" role="button" tabindex="0"
+           aria-label="Toggle commands section" aria-expanded="false">
+        <span class="feat-block-title">
+          <span aria-hidden="true">💻</span>
+          Shell Commands &amp; System Paths
+          <span class="feat-block-count">{{ ex.commands.total }} of 7</span>
+        </span>
+        <span class="feat-block-chevron" aria-hidden="true">▾</span>
+      </div>
+      <div class="feat-block-body">
+        {% if ex.commands.detected %}
+        <ul class="api-list" role="list">
+          {% for c in ex.commands.detected %}
+          <li class="api-item" role="listitem">
+            <span class="dot dot-danger" aria-hidden="true"></span>
+            <span class="api-label">{{ c.label }}</span>
+            <code class="api-code">{{ c.name }}</code>
+          </li>
+          {% endfor %}
+        </ul>
+        <p class="text-xs text-muted" style="margin-top:8px">
+          Shell commands and system paths are typical of apps attempting root access or system modification.
+        </p>
+        {% else %}
+        <p class="text-sm text-muted">None of the 7 monitored commands / system paths found.</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Structural -->
+    <div class="feat-block">
+      <div class="feat-block-header" role="button" tabindex="0"
+           aria-label="Toggle extra structural properties" aria-expanded="false">
+        <span class="feat-block-title">
+          <span aria-hidden="true">🧱</span>
+          Extra App Properties
+          <span class="feat-block-count" style="background:var(--bg-panel);color:var(--text-muted)">Not used by classifier</span>
+        </span>
+        <span class="feat-block-chevron" aria-hidden="true">▾</span>
+      </div>
+      <div class="feat-block-body">
+        <table class="struct-table" aria-label="Structural app properties">
+          <tbody>
+            <tr><td>Activities / Services / Receivers / Providers</td>
+                <td>{{ ex.structural.activities }} / {{ ex.structural.services }} / {{ ex.structural.receivers }} / {{ ex.structural.providers }}</td></tr>
+            <tr><td>Exported components</td><td>{{ ex.structural.exported_components }}</td></tr>
+            <tr><td>Debuggable build</td>
+                <td>{% if ex.structural.debuggable %}<span class="badge badge-critical">Yes ⚠</span>{% else %}No{% endif %}</td></tr>
+            <tr><td>ADB backup allowed</td><td>{{ "Yes" if ex.structural.allow_backup else "No" }}</td></tr>
+            <tr><td>Native (.so) code</td><td>{{ "Yes" if ex.structural.native_code else "No" }}</td></tr>
+            <tr><td>Hardcoded URLs (total / cleartext / raw-IP)</td>
+                <td>{{ ex.structural.hardcoded_urls }} / {{ ex.structural.cleartext_urls }} / {{ ex.structural.ip_urls }}</td></tr>
+            <tr><td>Code obfuscation ratio</td>
+                <td>{{ (ex.structural.obfuscation_ratio * 100)|round|int }}%</td></tr>
+            <tr><td>Min SDK / Target SDK</td>
+                <td>{{ ex.structural.min_sdk or '?' }} / {{ ex.structural.target_sdk or '?' }}
+                  {% if ex.structural.legacy_target %}<span class="badge badge-warn">Outdated</span>{% endif %}</td></tr>
+          </tbody>
+        </table>
+        {% if ex.structural.sample_urls %}
+        <p class="text-xs text-muted" style="margin-top:10px">
+          Sample URLs: {% for u in ex.structural.sample_urls %}<code>{{ u }}</code>{% if not loop.last %}, {% endif %}{% endfor %}
+        </p>
+        {% endif %}
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ── SHAP Explainability ─────────────────────────────────────────────── -->
+<div class="report-section">
+  <div class="report-section-header" aria-controls="shapBody" aria-expanded="true">
+    <h2 class="section-title">
+      <span class="section-icon" aria-hidden="true">🧠</span>
+      Why This Score? (AI Explanation)
+    </h2>
+    <span class="section-toggle" aria-hidden="true">▾</span>
+  </div>
+  <div id="shapBody" class="report-section-body">
+    <p style="font-size:0.95rem;color:var(--text-secondary);margin-bottom:18px">
+      {{ report.explanation.plain_language_summary }}
+    </p>
+
+    <!-- SHAP chart + table side by side on wider screens -->
+    <div class="grid-2" style="gap:20px;align-items:start">
+      <div>
+        <div class="chart-wrap" style="height:240px">
+          <canvas id="shapChart" aria-label="SHAP feature contribution chart" role="img"></canvas>
+        </div>
+      </div>
+      <div class="table-container">
+        <table class="data-table" aria-label="Top features by SHAP contribution">
+          <thead>
+            <tr>
+              <th>Feature</th>
+              <th>Group</th>
+              <th>Value</th>
+              <th>Effect</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for feat in report.explanation.top_features %}
+            <tr>
+              <td style="font-weight:500">{{ feat.feature }}</td>
+              <td><span class="group-tag">{{ feat.group }}</span></td>
+              <td>{{ feat.display_value }}</td>
+              <td class="{{ 'cell-increase' if 'increases' in feat.direction else 'cell-decrease' }}">
+                {{ feat.direction | capitalize }}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <p class="method-note">
+      Explanation method: <strong>{{ report.explanation.method }}</strong> (Explainable AI) ·
+      Classifier: {{ report.model_name }}
+    </p>
+  </div>
+</div>
+
+<!-- ── Risk Reduction Plan ────────────────────────────────────────────── -->
+<div class="report-section">
+  <div class="report-section-header" aria-controls="remBody" aria-expanded="true">
+    <h2 class="section-title">
+      <span class="section-icon" aria-hidden="true">🛠</span>
+      Risk Reduction Plan
+    </h2>
+    <span class="section-toggle" aria-hidden="true">▾</span>
+  </div>
+  <div id="remBody" class="report-section-body">
+    <p class="text-sm text-muted" style="margin-bottom:18px">
+      What-if counterfactual analysis: each change below is switched off in the feature profile
+      and the model is re-run. Steps are ordered by score impact (greedily re-evaluated after each step).
+    </p>
+
+    <!-- Before / After bars -->
+    <div class="ba-container">
+      <div class="ba-row">
+        <span class="ba-label">Current</span>
+        <div class="ba-track" role="progressbar" aria-valuenow="{{ rem.risk_before }}" aria-valuemin="0" aria-valuemax="100" aria-label="Current risk score {{ rem.risk_before }}/100">
+          <div class="ba-fill level-{{ rem.level_before|lower }}" style="width:{{ rem.risk_before }}%"></div>
+        </div>
+        <span class="ba-val">{{ rem.risk_before }}</span>
+      </div>
+      <div class="ba-row">
+        <span class="ba-label">After plan</span>
+        <div class="ba-track" role="progressbar" aria-valuenow="{{ rem.risk_after }}" aria-valuemin="0" aria-valuemax="100" aria-label="Projected risk score {{ rem.risk_after }}/100">
+          <div class="ba-fill level-{{ rem.level_after|lower }}" style="width:{{ rem.risk_after }}%"></div>
+        </div>
+        <span class="ba-val">{{ rem.risk_after }}</span>
+      </div>
+      <div class="ba-row">
+        <span class="ba-label">Privacy</span>
+        <div class="ba-track" role="progressbar" aria-valuenow="{{ rem.privacy_before }}" aria-valuemin="0" aria-valuemax="100" aria-label="Privacy exposure {{ rem.privacy_before }} → {{ rem.privacy_after }}">
+          <div class="ba-fill level-medium" style="width:{{ rem.privacy_before }}%"></div>
+        </div>
+        <span class="ba-val">{{ rem.privacy_before }} → {{ rem.privacy_after }}</span>
+      </div>
+    </div>
+
+    <!-- Step-by-step plan table -->
+    {% if rem.steps %}
+    <h3 style="font-size:0.9rem;font-weight:600;margin:22px 0 10px;color:var(--text-primary)">Step-by-Step Plan</h3>
+    <div class="table-container">
+      <table class="data-table plan-table" aria-label="Risk reduction steps">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Change</th>
+            <th>Score Impact</th>
+            <th>User Action</th>
+            <th>Developer Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in rem.steps %}
+          <tr>
+            <td style="font-weight:700;color:var(--text-muted)">{{ loop.index }}</td>
+            <td>
+              <div style="font-weight:600;color:var(--text-primary)">{{ s.label }}</div>
+              <div style="margin-top:4px;display:flex;gap:6px;flex-wrap:wrap">
+                <span class="group-tag">{{ s.category }}</span>
+                {% if s.present_value %}<span class="text-xs text-muted">(now: {{ s.present_value }})</span>{% endif %}
+              </div>
+            </td>
+            <td style="white-space:nowrap">
+              <span class="cell-decrease" style="font-weight:700">−{{ s.impact_points }}</span>
+              <div class="text-xs text-muted">{{ s.risk_before }} → {{ s.risk_after }}</div>
+            </td>
+            <td>
+              <div class="text-sm">{{ s.user_action }}</div>
+              <div style="margin-top:4px">
+                {% if s.revoke_type == 'runtime' %}
+                  <span class="badge badge-ok">Revocable</span>
+                {% elif s.revoke_type == 'special' %}
+                  <span class="badge badge-warn">Special access</span>
+                {% else %}
+                  <span class="badge badge-no">Not user-revocable</span>
+                {% endif %}
+              </div>
+            </td>
+            <td class="text-sm">{{ s.dev_action }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="text-sm" style="color:var(--risk-low);margin-top:14px">
+      ✅ No single change lowers the classifier's score noticeably for this APK.
+    </p>
+    {% endif %}
+
+    <!-- Privacy-only section -->
+    {% if rem.privacy_extra %}
+    <h3 style="font-size:0.9rem;font-weight:600;margin:24px 0 10px;color:var(--text-primary)">Privacy-Only: Sensitive Access Worth Revoking</h3>
+    <p class="text-xs text-muted" style="margin-bottom:12px">These do not move the malware risk score much, but they expose personal data.</p>
+    <ul class="advisory-list" role="list">
+      {% for x in rem.privacy_extra %}
+      <li class="advisory-item" role="listitem">
+        <span style="font-size:18px;flex-shrink:0">🔒</span>
+        <div>
+          <div class="advisory-item-name">
+            {{ x.label }}
+            <span class="weight-badge">sensitivity {{ x.sensitivity }}/10</span>
+          </div>
+          <div class="advisory-item-reason">User: {{ x.user_action }}</div>
+          <div class="advisory-item-reason">Developer: {{ x.dev_action }}</div>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+
+    <!-- Security hardening -->
+    {% if rem.hardening %}
+    <h3 style="font-size:0.9rem;font-weight:600;margin:24px 0 10px;color:var(--text-primary)">Security Hardening (Best Practice)</h3>
+    <ul class="advisory-list" role="list">
+      {% for h in rem.hardening %}
+      <li class="advisory-item" role="listitem">
+        <span style="font-size:18px;flex-shrink:0">🔧</span>
+        <div>
+          <div class="advisory-item-name">
+            {{ h.label }}
+            {% if h.present_value %}<span class="text-xs text-muted">(found: {{ h.present_value }})</span>{% endif %}
+          </div>
+          <div class="advisory-item-reason">Developer: {{ h.dev_action }}</div>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+
+    <!-- ADB commands -->
+    {% if rem.adb_commands %}
+    <h3 style="font-size:0.9rem;font-weight:600;margin:24px 0 10px;color:var(--text-primary)">
+      Quick Revoke via ADB
+      <span style="font-size:0.75rem;font-weight:400;color:var(--text-muted)">(USB debugging required)</span>
+    </h3>
+    <pre class="cmd-block" aria-label="ADB revoke commands">{% for c in rem.adb_commands %}{{ c }}
+{% endfor %}</pre>
+    {% endif %}
+
+    <!-- Safety checklist -->
+    <h3 style="font-size:0.9rem;font-weight:600;margin:24px 0 10px;color:var(--text-primary)">Safety Checklist</h3>
+    <ul class="checklist" role="list">
+      {% for c in rem.checklist %}<li>{{ c }}</li>{% endfor %}
+    </ul>
+
+    <p class="method-note">
+      ⚠️ Projected scores are the model's estimate after changes — not a guarantee of safety.
+      Revoking permissions limits capabilities but cannot make a malicious app trustworthy.
+    </p>
+  </div>
+</div>
+
+<!-- ── Privacy Exposure ───────────────────────────────────────────────── -->
+<div class="report-section">
+  <div class="report-section-header" aria-controls="privBody" aria-expanded="true">
+    <h2 class="section-title">
+      <span class="section-icon" aria-hidden="true">🔐</span>
+      Privacy Exposure Details
+    </h2>
+    <span class="section-toggle" aria-hidden="true">▾</span>
+  </div>
+  <div id="privBody" class="report-section-body">
+    {% if report.privacy.contributing_permissions %}
+    <p class="text-sm text-muted" style="margin-bottom:14px">
+      This app can potentially access the following sensitive data:
+    </p>
+    <ul class="advisory-list" role="list">
+      {% for p in report.privacy.contributing_permissions %}
+      <li class="advisory-item" role="listitem">
+        <span style="font-size:18px;flex-shrink:0">📋</span>
+        <div>
+          <div class="advisory-item-name">
+            {{ p.permission.replace("android.permission.", "").replace("_", " ").title() }}
+            <span class="weight-badge">sensitivity {{ p.weight }}/10</span>
+          </div>
+          <div class="advisory-item-reason font-mono" style="font-size:0.75rem;margin-top:2px">{{ p.permission }}</div>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="text-sm" style="color:var(--risk-low)">✅ No highly sensitive permissions detected.</p>
+    {% endif %}
+  </div>
+</div>
+
+<!-- ── Permission Advisory ────────────────────────────────────────────── -->
+<div class="report-section">
+  <div class="report-section-header" aria-controls="advBody" aria-expanded="true">
+    <h2 class="section-title">
+      <span class="section-icon" aria-hidden="true">🚩</span>
+      Permission Advisory
+    </h2>
+    <span class="section-toggle" aria-hidden="true">▾</span>
+  </div>
+  <div id="advBody" class="report-section-body">
+    {% if report.advisory.flags %}
+    <p class="text-sm text-muted" style="margin-bottom:14px">
+      The following permissions are unusual for a
+      <strong>{{ report.advisory.category }}</strong>-type app and may warrant a closer look:
+    </p>
+    <ul class="advisory-list" role="list">
+      {% for flag in report.advisory.flags %}
+      <li class="advisory-item" role="listitem">
+        <span style="font-size:18px;flex-shrink:0">⚠️</span>
+        <div>
+          <div class="advisory-item-name">
+            {{ flag.permission.replace("android.permission.", "").replace("_", " ").title() }}
+            <span class="weight-badge">weight {{ flag.weight }}/10</span>
+          </div>
+          <div class="advisory-item-reason">{{ flag.reason }}</div>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="text-sm" style="color:var(--risk-low)">✅ No unusual permissions detected for a <strong>{{ report.advisory.category }}</strong>-type app.</p>
+    {% endif %}
+  </div>
+</div>
+
+<!-- ── Footer actions ─────────────────────────────────────────────────── -->
+<div class="analysis-time">
+  Analysis completed in {{ report.analysis_time_seconds }}s — fully offline · No data transmitted externally
+</div>
+<div style="display:flex;gap:12px;justify-content:center;margin-top:16px;flex-wrap:wrap">
+  <a href="{{ url_for('scan_index') }}" class="btn btn-secondary">← Analyze Another APK</a>
+  <a href="{{ url_for('download_pdf', report_id=report.report_id) }}" class="btn btn-primary"
+     aria-label="Download PDF security report">
+    <span aria-hidden="true">⬇</span> Download PDF Report
+  </a>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function() {
+  // SHAP chart
+  var shapData = {
+    labels: [
+      {% for f in report.explanation.top_features %}"{{ f.feature | replace('"', '\\"') }}"{% if not loop.last %},{% endif %}{% endfor %}
+    ],
+    values: [
+      {% for f in report.explanation.top_features %}{{ f.contribution | abs | round(4) }}{% if not loop.last %},{% endif %}{% endfor %}
+    ],
+    directions: [
+      {% for f in report.explanation.top_features %}"{{ f.direction }}"{% if not loop.last %},{% endif %}{% endfor %}
+    ]
+  };
+  if (shapData.labels.length) {
+    createSHAPChart('shapChart', shapData);
+  }
+})();
+</script>
+{% endblock %}

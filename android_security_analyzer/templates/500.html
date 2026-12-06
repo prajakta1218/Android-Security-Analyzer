@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Server Error — NVID Android Security Analyzer{% endblock %}
+{% block breadcrumb %}Error{% endblock %}
+{% block content %}
+<div class="error-page">
+  <div class="error-code" aria-hidden="true">500</div>
+  <h1 class="error-title">Something Went Wrong</h1>
+  <p class="error-text">An unexpected error occurred. No data was transmitted externally.<br>
+    Please try again — if the problem persists, check the console for details.</p>
+  <a href="{{ url_for('index') }}" class="btn btn-primary">← Return to Dashboard</a>
+</div>
+{% endblock %}

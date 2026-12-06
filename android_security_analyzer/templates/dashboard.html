@@ -1,0 +1,218 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — NVID Android Security Analyzer{% endblock %}
+{% block breadcrumb %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">Security Overview</h1>
+  <p class="page-subtitle">Real-time summary of all APK scans performed on this machine</p>
+</div>
+
+<!-- ── Stat cards ─────────────────────────────────────────────────────── -->
+<div class="stat-grid" style="margin-bottom:24px">
+
+  <div class="stat-card total">
+    <div class="stat-icon">📊</div>
+    <div class="stat-value" data-count="{{ stats.total }}">{{ stats.total }}</div>
+    <div class="stat-label">Total Scans</div>
+  </div>
+
+  <div class="stat-card critical">
+    <div class="stat-icon">🚨</div>
+    <div class="stat-value" data-count="{{ stats.malicious }}">{{ stats.malicious }}</div>
+    <div class="stat-label">Malicious / High-Risk</div>
+  </div>
+
+  <div class="stat-card high">
+    <div class="stat-icon">⚠️</div>
+    <div class="stat-value" data-count="{{ stats.medium }}">{{ stats.medium }}</div>
+    <div class="stat-label">Medium Risk</div>
+  </div>
+
+  <div class="stat-card safe">
+    <div class="stat-icon">✅</div>
+    <div class="stat-value" data-count="{{ stats.benign }}">{{ stats.benign }}</div>
+    <div class="stat-label">Clean / Benign</div>
+  </div>
+
+</div>
+
+<!-- ── Quick actions ──────────────────────────────────────────────────── -->
+<div class="quick-actions" style="margin-bottom:24px">
+  <a href="{{ url_for('scan_index') }}" class="quick-action-card qa-scan">
+    <div class="quick-action-icon">🔍</div>
+    <div class="quick-action-text">
+      <div class="quick-action-title">Analyze APK</div>
+      <div class="quick-action-desc">Upload a single APK for deep analysis</div>
+    </div>
+    <span class="quick-action-arrow" aria-hidden="true">›</span>
+  </a>
+  <a href="{{ url_for('batch_index') }}" class="quick-action-card qa-batch">
+    <div class="quick-action-icon">📦</div>
+    <div class="quick-action-text">
+      <div class="quick-action-title">Batch Scanner</div>
+      <div class="quick-action-desc">Scan multiple APKs at once</div>
+    </div>
+    <span class="quick-action-arrow" aria-hidden="true">›</span>
+  </a>
+  <a href="{{ url_for('history') }}" class="quick-action-card" style="border-color:var(--border-subtle)">
+    <div class="quick-action-icon" style="background:var(--risk-low-bg)">📋</div>
+    <div class="quick-action-text">
+      <div class="quick-action-title">Scan History</div>
+      <div class="quick-action-desc">Browse all {{ stats.total }} recorded scans</div>
+    </div>
+    <span class="quick-action-arrow" aria-hidden="true">›</span>
+  </a>
+</div>
+
+<!-- ── Charts row ─────────────────────────────────────────────────────── -->
+<div class="dashboard-grid" style="margin-bottom:24px">
+
+  <!-- Risk distribution chart -->
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">
+        <span class="card-title-icon" style="background:var(--accent-glow)">📈</span>
+        Risk Distribution
+      </h2>
+      <span class="text-xs text-muted">All-time · {{ stats.total }} scans</span>
+    </div>
+    {% if stats.total > 0 %}
+    <div class="chart-wrap">
+      <canvas id="riskDoughnut" aria-label="Risk distribution chart" role="img"></canvas>
+    </div>
+    <p class="text-xs text-muted" style="margin-top:12px;text-align:center">
+      {{ stats.critical }} Critical · {{ stats.high }} High · {{ stats.medium }} Medium · {{ stats.low }} Low
+    </p>
+    {% else %}
+    <div class="chart-empty">
+      <span class="chart-empty-icon">📊</span>
+      No scan data yet — analyze an APK to populate this chart.
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Recent activity + summary -->
+  <div style="display:flex;flex-direction:column;gap:16px">
+
+    <!-- Average risk score -->
+    <div class="card" style="padding:18px 22px">
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <div>
+          <div class="text-xs text-muted" style="font-weight:600;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:4px">Avg Risk Score</div>
+          <div style="font-size:2rem;font-weight:800;color:var(--accent-primary);letter-spacing:-0.02em">
+            {% if stats.total > 0 %}{{ stats.avg_risk_score }}{% else %}—{% endif %}<span style="font-size:0.9rem;font-weight:400;color:var(--text-muted)">/100</span>
+          </div>
+        </div>
+        <div style="font-size:2rem;opacity:0.4">⚡</div>
+      </div>
+    </div>
+
+    <!-- Critical + High breakdown -->
+    <div class="card" style="padding:18px 22px">
+      <div class="text-xs text-muted" style="font-weight:600;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:14px">Severity Breakdown</div>
+      {% set levels = [
+        ('Critical', stats.critical, 'var(--risk-critical)', 'level-critical'),
+        ('High',     stats.high,     'var(--risk-high)',     'level-high'),
+        ('Medium',   stats.medium,   'var(--risk-medium)',   'level-medium'),
+        ('Low',      stats.low,      'var(--risk-low)',      'level-low'),
+      ] %}
+      {% for label, count, color, cls in levels %}
+      <div class="ba-row" style="margin-bottom:8px">
+        <span class="ba-label" style="color:{{ color }}">{{ label }}</span>
+        <div class="ba-track">
+          <div class="ba-fill {{ cls }}"
+               style="width:{% if stats.total > 0 %}{{ [(count / stats.total * 100)|round|int, 100]|min }}%{% else %}0%{% endif %}"
+               aria-label="{{ label }}: {{ count }} of {{ stats.total }}"></div>
+        </div>
+        <span class="ba-val">{{ count }}</span>
+      </div>
+      {% endfor %}
+    </div>
+
+  </div>
+</div>
+
+<!-- ── Activity chart ─────────────────────────────────────────────────── -->
+{% if stats.daily_activity %}
+<div class="card" style="margin-bottom:24px">
+  <div class="card-header">
+    <h2 class="card-title">
+      <span class="card-title-icon" style="background:var(--accent-violet-glow)">📅</span>
+      Scan Activity
+    </h2>
+    <span class="text-xs text-muted">Daily scan count</span>
+  </div>
+  <div class="chart-wrap tall">
+    <canvas id="activityBar" aria-label="Daily scan activity chart" role="img"></canvas>
+  </div>
+</div>
+{% endif %}
+
+<!-- ── Recent scans ───────────────────────────────────────────────────── -->
+<div class="card">
+  <div class="card-header">
+    <h2 class="card-title">
+      <span class="card-title-icon" style="background:var(--risk-low-bg)">🕒</span>
+      Recent Scans
+    </h2>
+    {% if stats.total > 0 %}
+    <a href="{{ url_for('history') }}" class="btn btn-ghost btn-sm">View all →</a>
+    {% endif %}
+  </div>
+
+  {% if stats.recent %}
+  <div class="recent-list" role="list">
+    {% for s in stats.recent %}
+    {% set level = s.risk_level | lower if s.risk_level else ('critical' if s.risk_score >= 75 else ('high' if s.risk_score >= 50 else ('medium' if s.risk_score >= 25 else 'low'))) %}
+    <div class="recent-item" role="listitem">
+      <span class="recent-dot" style="background:var(--risk-{{ level }})" aria-label="{{ level }} risk" title="{{ level | capitalize }} risk"></span>
+      <span class="recent-app" title="{{ s.app_name }}">{{ s.app_name }}</span>
+      <span class="recent-pkg" title="{{ s.package_name }}">{{ s.package_name }}</span>
+      <span class="recent-score" style="color:var(--risk-{{ level }})">{{ s.risk_score }}/100</span>
+      <span class="badge badge-{{ level }}" style="flex-shrink:0">{{ s.prediction }}</span>
+      <span class="recent-date">{{ s.scanned_at[:10] if s.scanned_at else '—' }}</span>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <span class="empty-icon">🔍</span>
+    <div class="empty-title">No scans yet</div>
+    <div class="empty-text">Upload an APK to run your first analysis — results appear here automatically.</div>
+    <a href="{{ url_for('scan_index') }}" class="btn btn-primary" style="margin-top:20px">Analyze an APK</a>
+  </div>
+  {% endif %}
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function() {
+  // Risk doughnut
+  {% if stats.total > 0 %}
+  createRiskDoughnut('riskDoughnut', {
+    critical: {{ stats.critical }},
+    high:     {{ stats.high }},
+    medium:   {{ stats.medium }},
+    low:      {{ stats.low }}
+  });
+  {% endif %}
+
+  // Activity bar — last 14 unique dates with data
+  {% if stats.daily_activity %}
+  var rawActivity = {{ stats.daily_activity | tojson }};
+  var dates = Object.keys(rawActivity).sort();
+  // Show up to last 14 days
+  if (dates.length > 14) dates = dates.slice(dates.length - 14);
+  var labels = dates.map(function(d) {
+    var parts = d.split('-');
+    return parts[1] + '/' + parts[2]; // MM/DD
+  });
+  var values = dates.map(function(d) { return rawActivity[d]; });
+  createActivityBar('activityBar', { labels: labels, values: values });
+  {% endif %}
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Page Not Found — NVID Android Security Analyzer{% endblock %}
+{% block breadcrumb %}Not Found{% endblock %}
+{% block content %}
+<div class="error-page">
+  <div class="error-code" aria-hidden="true">404</div>
+  <h1 class="error-title">Page Not Found</h1>
+  <p class="error-text">The page you requested doesn't exist or has been moved.</p>
+  <a href="{{ url_for('index') }}" class="btn btn-primary">← Return to Dashboard</a>
+</div>
+{% endblock %}

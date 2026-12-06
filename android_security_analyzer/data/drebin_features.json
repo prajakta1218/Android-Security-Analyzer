@@ -1,0 +1,865 @@
+{
+ "_note": "The 215 Drebin-215 feature columns in the exact order of data/drebin.csv, with their group.",
+ "features": [
+  {
+   "name": "transact",
+   "group": "API calls"
+  },
+  {
+   "name": "onServiceConnected",
+   "group": "API calls"
+  },
+  {
+   "name": "bindService",
+   "group": "API calls"
+  },
+  {
+   "name": "attachInterface",
+   "group": "API calls"
+  },
+  {
+   "name": "ServiceConnection",
+   "group": "API calls"
+  },
+  {
+   "name": "android.os.Binder",
+   "group": "API calls"
+  },
+  {
+   "name": "SEND_SMS",
+   "group": "Permissions"
+  },
+  {
+   "name": "Ljava.lang.Class.getCanonicalName",
+   "group": "API calls"
+  },
+  {
+   "name": "Ljava.lang.Class.getMethods",
+   "group": "API calls"
+  },
+  {
+   "name": "Ljava.lang.Class.cast",
+   "group": "API calls"
+  },
+  {
+   "name": "Ljava.net.URLDecoder",
+   "group": "API calls"
+  },
+  {
+   "name": "android.content.pm.Signature",
+   "group": "API calls"
+  },
+  {
+   "name": "android.telephony.SmsManager",
+   "group": "API calls"
+  },
+  {
+   "name": "READ_PHONE_STATE",
+   "group": "Permissions"
+  },
+  {
+   "name": "getBinder",
+   "group": "API calls"
+  },
+  {
+   "name": "ClassLoader",
+   "group": "API calls"
+  },
+  {
+   "name": "Landroid.content.Context.registerReceiver",
+   "group": "API calls"
+  },
+  {
+   "name": "Ljava.lang.Class.getField",
+   "group": "API calls"
+  },
+  {
+   "name": "Landroid.content.Context.unregisterReceiver",
+   "group": "API calls"
+  },
+  {
+   "name": "GET_ACCOUNTS",
+   "group": "Permissions"
+  },
+  {
+   "name": "RECEIVE_SMS",
+   "group": "Permissions"
+  },
+  {
+   "name": "Ljava.lang.Class.getDeclaredField",
+   "group": "API calls"
+  },
+  {
+   "name": "READ_SMS",
+   "group": "Permissions"
+  },
+  {
+   "name": "getCallingUid",
+   "group": "API calls"
+  },
+  {
+   "name": "Ljavax.crypto.spec.SecretKeySpec",
+   "group": "API calls"
+  },
+  {
+   "name": "android.intent.action.BOOT_COMPLETED",
+   "group": "Intents"
+  },
+  {
+   "name": "USE_CREDENTIALS",
+   "group": "Permissions"
+  },
+  {
+   "name": "MANAGE_ACCOUNTS",
+   "group": "Permissions"
+  },
+  {
+   "name": "android.content.pm.PackageInfo",
+   "group": "API calls"
+  },
+  {
+   "name": "KeySpec",
+   "group": "API calls"
+  },
+  {
+   "name": "TelephonyManager.getLine1Number",
+   "group": "API calls"
+  },
+  {
+   "name": "DexClassLoader",
+   "group": "API calls"
+  },
+  {
+   "name": "HttpGet.init",
+   "group": "API calls"
+  },
+  {
+   "name": "SecretKey",
+   "group": "API calls"
+  },
+  {
+   "name": "Ljava.lang.Class.getMethod",
+   "group": "API calls"
+  },
+  {
+   "name": "System.loadLibrary",
+   "group": "API calls"
+  },
+  {
+   "name": "android.intent.action.SEND",
+   "group": "Intents"
+  },
+  {
+   "name": "Ljavax.crypto.Cipher",
+   "group": "API calls"
+  },
+  {
+   "name": "WRITE_SMS",
+   "group": "Permissions"
+  },
+  {
+   "name": "READ_SYNC_SETTINGS",
+   "group": "Permissions"
+  },
+  {
+   "name": "AUTHENTICATE_ACCOUNTS",
+   "group": "Permissions"
+  },
+  {
+   "name": "android.telephony.gsm.SmsManager",
+   "group": "API calls"
+  },
+  {
+   "name": "WRITE_HISTORY_BOOKMARKS",
+   "group": "Permissions"
+  },
+  {
+   "name": "TelephonyManager.getSubscriberId",
+   "group": "API calls"
+  },
+  {
+   "name": "mount",
+   "group": "Commands & system strings"
+  },
+  {
+   "name": "INSTALL_PACKAGES",
+   "group": "Permissions"
+  },
+  {
+   "name": "Runtime.getRuntime",
+   "group": "API calls"
+  },
+  {
+   "name": "CAMERA",
+   "group": "Permissions"
+  },
+  {
+   "name": "Ljava.lang.Object.getClass",
+   "group": "API calls"
+  },
+  {
+   "name": "WRITE_SYNC_SETTINGS",
+   "group": "Permissions"
+  },
+  {
+   "name": "READ_HISTORY_BOOKMARKS",
+   "group": "Permissions"
+  },
+  {
+   "name": "Ljava.lang.Class.forName",
+   "group": "API calls"
+  },
+  {
+   "name": "INTERNET",
+   "group": "Permissions"
+  },
+  {
+   "name": "android.intent.action.PACKAGE_REPLACED",
+   "group": "Intents"
+  },
+  {
+   "name": "Binder",
+   "group": "API calls"
+  },
+  {
+   "name": "android.intent.action.SEND_MULTIPLE",
+   "group": "Intents"
+  },
+  {
+   "name": "RECORD_AUDIO",
+   "group": "Permissions"
+  },
+  {
+   "name": "IBinder",
+   "group": "API calls"
+  },
+  {
+   "name": "android.os.IBinder",
+   "group": "API calls"
+  },
+  {
+   "name": "createSubprocess",
+   "group": "Commands & system strings"
+  },
+  {
+   "name": "NFC",
+   "group": "Permissions"
+  },
+  {
+   "name": "ACCESS_LOCATION_EXTRA_COMMANDS",
+   "group": "Permissions"
+  },
+  {
+   "name": "URLClassLoader",
+   "group": "API calls"
+  },
+  {
+   "name": "WRITE_APN_SETTINGS",
+   "group": "Permissions"
+  },
+  {
+   "name": "abortBroadcast",
+   "group": "API calls"
+  },
+  {
+   "name": "BIND_REMOTEVIEWS",
+   "group": "Permissions"
+  },
+  {
+   "name": "android.intent.action.TIME_SET",
+   "group": "Intents"
+  },
+  {
+   "name": "READ_PROFILE",
+   "group": "Permissions"
+  },
+  {
+   "name": "TelephonyManager.getDeviceId",
+   "group": "API calls"
+  },
+  {
+   "name": "MODIFY_AUDIO_SETTINGS",
+   "group": "Permissions"
+  },
+  {
+   "name": "getCallingPid",
+   "group": "API calls"
+  },
+  {
+   "name": "READ_SYNC_STATS",
+   "group": "Permissions"
+  },
+  {
+   "name": "BROADCAST_STICKY",
+   "group": "Permissions"
+  },
+  {
+   "name": "android.intent.action.PACKAGE_REMOVED",
+   "group": "Intents"
+  },
+  {
+   "name": "android.intent.action.TIMEZONE_CHANGED",
+   "group": "Intents"
+  },
+  {
+   "name": "WAKE_LOCK",
+   "group": "Permissions"
+  },
+  {
+   "name": "RECEIVE_BOOT_COMPLETED",
+   "group": "Permissions"
+  },
+  {
+   "name": "RESTART_PACKAGES",
+   "group": "Permissions"
+  },
+  {
+   "name": "Ljava.lang.Class.getPackage",
+   "group": "API calls"
+  },
+  {
+   "name": "chmod",
+   "group": "Commands & system strings"
+  },
+  {
+   "name": "Ljava.lang.Class.getDeclaredClasses",
+   "group": "API calls"
+  },
+  {
+   "name": "android.intent.action.ACTION_POWER_DISCONNECTED",
+   "group": "Intents"
+  },
+  {
+   "name": "android.intent.action.PACKAGE_ADDED",
+   "group": "Intents"
+  },
+  {
+   "name": "PathClassLoader",
+   "group": "API calls"
+  },
+  {
+   "name": "TelephonyManager.getSimSerialNumber",
+   "group": "API calls"
+  },
+  {
+   "name": "Runtime.load",
+   "group": "API calls"
+  },
+  {
+   "name": "TelephonyManager.getCallState",
+   "group": "API calls"
+  },
+  {
+   "name": "BLUETOOTH",
+   "group": "Permissions"
+  },
+  {
+   "name": "READ_CALENDAR",
+   "group": "Permissions"
+  },
+  {
+   "name": "READ_CALL_LOG",
+   "group": "Permissions"
+  },
+  {
+   "name": "SUBSCRIBED_FEEDS_WRITE",
+   "group": "Permissions"
+  },
+  {
+   "name": "READ_EXTERNAL_STORAGE",
+   "group": "Permissions"
+  },
+  {
+   "name": "TelephonyManager.getSimCountryIso",
+   "group": "API calls"
+  },
+  {
+   "name": "sendMultipartTextMessage",
+   "group": "API calls"
+  },
+  {
+   "name": "PackageInstaller",
+   "group": "API calls"
+  },
+  {
+   "name": "VIBRATE",
+   "group": "Permissions"
+  },
+  {
+   "name": "remount",
+   "group": "Commands & system strings"
+  },
+  {
+   "name": "android.intent.action.ACTION_SHUTDOWN",
+   "group": "Intents"
+  },
+  {
+   "name": "sendDataMessage",
+   "group": "API calls"
+  },
+  {
+   "name": "ACCESS_NETWORK_STATE",
+   "group": "Permissions"
+  },
+  {
+   "name": "chown",
+   "group": "Commands & system strings"
+  },
+  {
+   "name": "HttpPost.init",
+   "group": "API calls"
+  },
+  {
+   "name": "Ljava.lang.Class.getClasses",
+   "group": "API calls"
+  },
+  {
+   "name": "SUBSCRIBED_FEEDS_READ",
+   "group": "Permissions"
+  },
+  {
+   "name": "TelephonyManager.isNetworkRoaming",
+   "group": "API calls"
+  },
+  {
+   "name": "CHANGE_WIFI_MULTICAST_STATE",
+   "group": "Permissions"
+  },
+  {
+   "name": "WRITE_CALENDAR",
+   "group": "Permissions"
+  },
+  {
+   "name": "android.intent.action.PACKAGE_DATA_CLEARED",
+   "group": "Intents"
+  },
+  {
+   "name": "MASTER_CLEAR",
+   "group": "Permissions"
+  },
+  {
+   "name": "HttpUriRequest",
+   "group": "API calls"
+  },
+  {
+   "name": "UPDATE_DEVICE_STATS",
+   "group": "Permissions"
+  },
+  {
+   "name": "WRITE_CALL_LOG",
+   "group": "Permissions"
+  },
+  {
+   "name": "DELETE_PACKAGES",
+   "group": "Permissions"
+  },
+  {
+   "name": "GET_TASKS",
+   "group": "Permissions"
+  },
+  {
+   "name": "GLOBAL_SEARCH",
+   "group": "Permissions"
+  },
+  {
+   "name": "DELETE_CACHE_FILES",
+   "group": "Permissions"
+  },
+  {
+   "name": "WRITE_USER_DICTIONARY",
+   "group": "Permissions"
+  },
+  {
+   "name": "android.intent.action.PACKAGE_CHANGED",
+   "group": "Intents"
+  },
+  {
+   "name": "android.intent.action.NEW_OUTGOING_CALL",
+   "group": "Intents"
+  },
+  {
+   "name": "REORDER_TASKS",
+   "group": "Permissions"
+  },
+  {
+   "name": "WRITE_PROFILE",
+   "group": "Permissions"
+  },
+  {
+   "name": "SET_WALLPAPER",
+   "group": "Permissions"
+  },
+  {
+   "name": "BIND_INPUT_METHOD",
+   "group": "Permissions"
+  },
+  {
+   "name": "divideMessage",
+   "group": "API calls"
+  },
+  {
+   "name": "READ_SOCIAL_STREAM",
+   "group": "Permissions"
+  },
+  {
+   "name": "READ_USER_DICTIONARY",
+   "group": "Permissions"
+  },
+  {
+   "name": "PROCESS_OUTGOING_CALLS",
+   "group": "Permissions"
+  },
+  {
+   "name": "CALL_PRIVILEGED",
+   "group": "Permissions"
+  },
+  {
+   "name": "Runtime.exec",
+   "group": "API calls"
+  },
+  {
+   "name": "BIND_WALLPAPER",
+   "group": "Permissions"
+  },
+  {
+   "name": "RECEIVE_WAP_PUSH",
+   "group": "Permissions"
+  },
+  {
+   "name": "DUMP",
+   "group": "Permissions"
+  },
+  {
+   "name": "BATTERY_STATS",
+   "group": "Permissions"
+  },
+  {
+   "name": "ACCESS_COARSE_LOCATION",
+   "group": "Permissions"
+  },
+  {
+   "name": "SET_TIME",
+   "group": "Permissions"
+  },
+  {
+   "name": "android.intent.action.SENDTO",
+   "group": "Intents"
+  },
+  {
+   "name": "WRITE_SOCIAL_STREAM",
+   "group": "Permissions"
+  },
+  {
+   "name": "WRITE_SETTINGS",
+   "group": "Permissions"
+  },
+  {
+   "name": "REBOOT",
+   "group": "Permissions"
+  },
+  {
+   "name": "BLUETOOTH_ADMIN",
+   "group": "Permissions"
+  },
+  {
+   "name": "TelephonyManager.getNetworkOperator",
+   "group": "API calls"
+  },
+  {
+   "name": "/system/bin",
+   "group": "Commands & system strings"
+  },
+  {
+   "name": "MessengerService",
+   "group": "API calls"
+  },
+  {
+   "name": "BIND_DEVICE_ADMIN",
+   "group": "Permissions"
+  },
+  {
+   "name": "WRITE_GSERVICES",
+   "group": "Permissions"
+  },
+  {
+   "name": "IRemoteService",
+   "group": "API calls"
+  },
+  {
+   "name": "KILL_BACKGROUND_PROCESSES",
+   "group": "Permissions"
+  },
+  {
+   "name": "SET_ALARM",
+   "group": "Permissions"
+  },
+  {
+   "name": "ACCOUNT_MANAGER",
+   "group": "Permissions"
+  },
+  {
+   "name": "/system/app",
+   "group": "Commands & system strings"
+  },
+  {
+   "name": "android.intent.action.CALL",
+   "group": "Intents"
+  },
+  {
+   "name": "STATUS_BAR",
+   "group": "Permissions"
+  },
+  {
+   "name": "TelephonyManager.getSimOperator",
+   "group": "API calls"
+  },
+  {
+   "name": "PERSISTENT_ACTIVITY",
+   "group": "Permissions"
+  },
+  {
+   "name": "CHANGE_NETWORK_STATE",
+   "group": "Permissions"
+  },
+  {
+   "name": "onBind",
+   "group": "API calls"
+  },
+  {
+   "name": "Process.start",
+   "group": "API calls"
+  },
+  {
+   "name": "android.intent.action.SCREEN_ON",
+   "group": "Intents"
+  },
+  {
+   "name": "Context.bindService",
+   "group": "API calls"
+  },
+  {
+   "name": "RECEIVE_MMS",
+   "group": "Permissions"
+  },
+  {
+   "name": "SET_TIME_ZONE",
+   "group": "Permissions"
+  },
+  {
+   "name": "android.intent.action.BATTERY_OKAY",
+   "group": "Intents"
+  },
+  {
+   "name": "CONTROL_LOCATION_UPDATES",
+   "group": "Permissions"
+  },
+  {
+   "name": "BROADCAST_WAP_PUSH",
+   "group": "Permissions"
+  },
+  {
+   "name": "BIND_ACCESSIBILITY_SERVICE",
+   "group": "Permissions"
+  },
+  {
+   "name": "ADD_VOICEMAIL",
+   "group": "Permissions"
+  },
+  {
+   "name": "CALL_PHONE",
+   "group": "Permissions"
+  },
+  {
+   "name": "ProcessBuilder",
+   "group": "API calls"
+  },
+  {
+   "name": "BIND_APPWIDGET",
+   "group": "Permissions"
+  },
+  {
+   "name": "FLASHLIGHT",
+   "group": "Permissions"
+  },
+  {
+   "name": "READ_LOGS",
+   "group": "Permissions"
+  },
+  {
+   "name": "Ljava.lang.Class.getResource",
+   "group": "API calls"
+  },
+  {
+   "name": "defineClass",
+   "group": "API calls"
+  },
+  {
+   "name": "SET_PROCESS_LIMIT",
+   "group": "Permissions"
+  },
+  {
+   "name": "android.intent.action.PACKAGE_RESTARTED",
+   "group": "Intents"
+  },
+  {
+   "name": "MOUNT_UNMOUNT_FILESYSTEMS",
+   "group": "Permissions"
+  },
+  {
+   "name": "BIND_TEXT_SERVICE",
+   "group": "Permissions"
+  },
+  {
+   "name": "INSTALL_LOCATION_PROVIDER",
+   "group": "Permissions"
+  },
+  {
+   "name": "android.intent.action.CALL_BUTTON",
+   "group": "Intents"
+  },
+  {
+   "name": "android.intent.action.SCREEN_OFF",
+   "group": "Intents"
+  },
+  {
+   "name": "findClass",
+   "group": "API calls"
+  },
+  {
+   "name": "SYSTEM_ALERT_WINDOW",
+   "group": "Permissions"
+  },
+  {
+   "name": "MOUNT_FORMAT_FILESYSTEMS",
+   "group": "Permissions"
+  },
+  {
+   "name": "CHANGE_CONFIGURATION",
+   "group": "Permissions"
+  },
+  {
+   "name": "CLEAR_APP_USER_DATA",
+   "group": "Permissions"
+  },
+  {
+   "name": "intent.action.RUN",
+   "group": "Intents"
+  },
+  {
+   "name": "android.intent.action.SET_WALLPAPER",
+   "group": "Intents"
+  },
+  {
+   "name": "CHANGE_WIFI_STATE",
+   "group": "Permissions"
+  },
+  {
+   "name": "READ_FRAME_BUFFER",
+   "group": "Permissions"
+  },
+  {
+   "name": "ACCESS_SURFACE_FLINGER",
+   "group": "Permissions"
+  },
+  {
+   "name": "Runtime.loadLibrary",
+   "group": "API calls"
+  },
+  {
+   "name": "BROADCAST_SMS",
+   "group": "Permissions"
+  },
+  {
+   "name": "EXPAND_STATUS_BAR",
+   "group": "Permissions"
+  },
+  {
+   "name": "INTERNAL_SYSTEM_WINDOW",
+   "group": "Permissions"
+  },
+  {
+   "name": "android.intent.action.BATTERY_LOW",
+   "group": "Intents"
+  },
+  {
+   "name": "SET_ACTIVITY_WATCHER",
+   "group": "Permissions"
+  },
+  {
+   "name": "WRITE_CONTACTS",
+   "group": "Permissions"
+  },
+  {
+   "name": "android.intent.action.ACTION_POWER_CONNECTED",
+   "group": "Intents"
+  },
+  {
+   "name": "BIND_VPN_SERVICE",
+   "group": "Permissions"
+  },
+  {
+   "name": "DISABLE_KEYGUARD",
+   "group": "Permissions"
+  },
+  {
+   "name": "ACCESS_MOCK_LOCATION",
+   "group": "Permissions"
+  },
+  {
+   "name": "GET_PACKAGE_SIZE",
+   "group": "Permissions"
+  },
+  {
+   "name": "MODIFY_PHONE_STATE",
+   "group": "Permissions"
+  },
+  {
+   "name": "CHANGE_COMPONENT_ENABLED_STATE",
+   "group": "Permissions"
+  },
+  {
+   "name": "CLEAR_APP_CACHE",
+   "group": "Permissions"
+  },
+  {
+   "name": "SET_ORIENTATION",
+   "group": "Permissions"
+  },
+  {
+   "name": "READ_CONTACTS",
+   "group": "Permissions"
+  },
+  {
+   "name": "DEVICE_POWER",
+   "group": "Permissions"
+  },
+  {
+   "name": "HARDWARE_TEST",
+   "group": "Permissions"
+  },
+  {
+   "name": "ACCESS_WIFI_STATE",
+   "group": "Permissions"
+  },
+  {
+   "name": "WRITE_EXTERNAL_STORAGE",
+   "group": "Permissions"
+  },
+  {
+   "name": "ACCESS_FINE_LOCATION",
+   "group": "Permissions"
+  },
+  {
+   "name": "SET_WALLPAPER_HINTS",
+   "group": "Permissions"
+  },
+  {
+   "name": "SET_PREFERRED_APPLICATIONS",
+   "group": "Permissions"
+  },
+  {
+   "name": "WRITE_SECURE_SETTINGS",
+   "group": "Permissions"
+  }
+ ]
+}

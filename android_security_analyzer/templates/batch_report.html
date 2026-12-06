@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block title %}Batch Results — NVID Android Security Analyzer{% endblock %}
+{% block breadcrumb %}Batch Results{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
+    <div>
+      <h1 class="page-title">Batch Scan Results</h1>
+      <p class="page-subtitle">{{ results|length }} APK(s) analyzed — ranked riskiest first</p>
+    </div>
+    <a href="{{ url_for('batch_index') }}" class="btn btn-secondary">← Scan Another Batch</a>
+  </div>
+</div>
+
+<!-- ── Summary stats ──────────────────────────────────────────────────── -->
+{% set ok_results   = results | selectattr('error', 'undefined') | list %}
+{% set err_results  = results | selectattr('error', 'defined')   | list %}
+{% set malicious_n  = ok_results | selectattr('prediction', 'equalto', 'Malicious') | list | length %}
+{% set benign_n     = ok_results | selectattr('prediction', 'equalto', 'Benign')    | list | length %}
+
+<div class="stat-grid" style="grid-template-columns:repeat(4,1fr);margin-bottom:24px">
+  <div class="stat-card total">
+    <div class="stat-icon">📦</div>
+    <div class="stat-value" data-count="{{ results|length }}">{{ results|length }}</div>
+    <div class="stat-label">APKs Scanned</div>
+  </div>
+  <div class="stat-card critical">
+    <div class="stat-icon">🚨</div>
+    <div class="stat-value" data-count="{{ malicious_n }}">{{ malicious_n }}</div>
+    <div class="stat-label">Malicious</div>
+  </div>
+  <div class="stat-card safe">
+    <div class="stat-icon">✅</div>
+    <div class="stat-value" data-count="{{ benign_n }}">{{ benign_n }}</div>
+    <div class="stat-label">Benign</div>
+  </div>
+  <div class="stat-card high" style="--before-color:var(--risk-critical)">
+    <div class="stat-icon">⚠️</div>
+    <div class="stat-value" data-count="{{ err_results|length }}">{{ err_results|length }}</div>
+    <div class="stat-label">Errors</div>
+  </div>
+</div>
+
+<!-- ── Search bar ─────────────────────────────────────────────────────── -->
+<div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap">
+  <div class="search-bar" style="flex:1;min-width:220px" role="search">
+    <span class="search-icon" aria-hidden="true">🔍</span>
+    <input type="text" id="batchSearch" placeholder="Search app name or package…"
+           aria-label="Search batch results">
+  </div>
+</div>
+
+<!-- ── Results table ──────────────────────────────────────────────────── -->
+<div class="card" style="padding:0;overflow:hidden">
+  <div class="table-container">
+    <table id="batchResultsTable" class="data-table" aria-label="Batch scan results">
+      <thead>
+        <tr>
+          <th data-sort="app">App Name</th>
+          <th data-sort="pkg">Package</th>
+          <th data-sort="risk" style="text-align:right">Risk Score</th>
+          <th>Verdict</th>
+          <th data-sort="after" style="text-align:right">After Fixes</th>
+          <th data-sort="privacy" style="text-align:right">Privacy</th>
+          <th data-sort="flags" style="text-align:right">Flags</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in results %}
+        {% if r.error %}
+        <tr>
+          <td style="font-weight:600;color:var(--text-primary)">{{ r.app_name }}</td>
+          <td colspan="6" style="color:var(--text-muted);font-style:italic">
+            <span style="color:var(--risk-high)">⚠</span> Could not analyze: {{ r.error }}
+          </td>
+        </tr>
+        {% else %}
+        {% set lc = r.risk_level | lower %}
+        <tr data-pkg="{{ r.package_name }}">
+          <td data-val="{{ r.app_name }}" style="font-weight:600;color:var(--text-primary)">{{ r.app_name }}</td>
+          <td data-val="{{ r.package_name }}" class="cell-mono">{{ r.package_name }}</td>
+          <td data-val="{{ r.risk_score }}" style="text-align:right">
+            <span class="badge badge-{{ lc }}" style="font-size:0.82rem;padding:4px 10px">{{ r.risk_score }}/100</span>
+          </td>
+          <td>
+            <span class="badge {% if r.prediction == 'Malicious' %}badge-critical{% else %}badge-ok{% endif %}">
+              {{ r.prediction }}
+            </span>
+            <span class="text-xs text-muted" style="margin-left:4px">{{ r.risk_level }}</span>
+          </td>
+          <td data-val="{{ r.remediation.risk_after }}" style="text-align:right">
+            <span class="text-sm font-semibold" style="color:var(--accent-primary)">{{ r.remediation.risk_after }}/100</span>
+          </td>
+          <td data-val="{{ r.privacy.score }}" style="text-align:right">
+            <span class="text-sm">{{ r.privacy.score }}/100</span>
+            <span class="text-xs text-muted"> ({{ r.privacy.level }})</span>
+          </td>
+          <td data-val="{{ r.advisory.flag_count }}" style="text-align:right">
+            {% if r.advisory.flag_count > 0 %}
+              <span class="badge badge-warn">{{ r.advisory.flag_count }}</span>
+            {% else %}
+              <span class="text-muted">0</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endif %}
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% if not results %}
+<div class="empty-state">
+  <span class="empty-icon">📦</span>
+  <div class="empty-title">No results</div>
+  <div class="empty-text">No APKs were analyzed successfully.</div>
+  <a href="{{ url_for('batch_index') }}" class="btn btn-primary" style="margin-top:20px">Try Again</a>
+</div>
+{% endif %}
+
+{% endblock %}
